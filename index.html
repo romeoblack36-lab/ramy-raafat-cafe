@@ -9,12 +9,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --burgundy: #8B2635;
-      --burgundy-dark: #691925;
-      --burgundy-soft: #fdf2f4;
+      --accent: #8B2635;
+      --accent-dark: #691925;
+      --accent-soft: #fdf2f4;
       --gold: #d4a359;
       --bg: #f6f3f4;
       --card: #ffffff;
+      --card-2: #faf7f8;
       --text: #1f1b1c;
       --muted: #6c6265;
       --border: #e6dde0;
@@ -22,6 +23,17 @@
       --warn: #c77d00;
       --danger: #c62828;
       --shadow: 0 8px 24px rgba(31, 27, 28, 0.08);
+    }
+
+    body.dark-theme {
+      --bg: #121012;
+      --card: #1c181a;
+      --card-2: #241f22;
+      --text: #f5eff1;
+      --muted: #b5a7ac;
+      --border: #332a2e;
+      --accent-soft: rgba(139, 38, 53, 0.22);
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
     }
 
     * {
@@ -35,20 +47,21 @@
       color: var(--text);
       min-height: 100vh;
       padding-bottom: 76px;
+      transition: background 0.25s ease, color 0.25s ease;
     }
 
     header {
-      background: linear-gradient(135deg, var(--burgundy-dark), var(--burgundy));
+      background: linear-gradient(135deg, var(--accent-dark), var(--accent));
       color: #fff;
-      padding: 16px 20px;
-      box-shadow: 0 4px 16px rgba(105, 25, 37, 0.25);
+      padding: 15px 20px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22);
       position: sticky;
       top: 0;
       z-index: 40;
     }
 
     .header-inner {
-      max-width: 1280px;
+      max-width: 1320px;
       margin: 0 auto;
       display: flex;
       flex-wrap: wrap;
@@ -59,14 +72,14 @@
 
     .brand h1 {
       margin: 0;
-      font-size: 1.45rem;
+      font-size: 1.4rem;
       font-weight: 800;
     }
 
     .brand p {
       margin: 2px 0 0;
-      font-size: 0.85rem;
-      opacity: 0.9;
+      font-size: 0.84rem;
+      opacity: 0.92;
     }
 
     .header-actions {
@@ -79,10 +92,10 @@
     .badge-table {
       background: rgba(255, 255, 255, 0.16);
       border: 1px solid rgba(255, 255, 255, 0.35);
-      padding: 7px 14px;
+      padding: 6px 13px;
       border-radius: 999px;
       font-weight: 700;
-      font-size: 0.9rem;
+      font-size: 0.86rem;
     }
 
     button {
@@ -91,8 +104,8 @@
       border-radius: 10px;
       padding: 9px 14px;
       font-weight: 700;
-      font-size: 0.9rem;
-      transition: 0.2s ease;
+      font-size: 0.88rem;
+      transition: 0.18s ease;
     }
 
     button:hover {
@@ -100,23 +113,28 @@
     }
 
     .btn-primary {
-      background: var(--burgundy);
+      background: var(--accent);
       color: #fff;
     }
 
     .btn-primary:hover {
-      background: var(--burgundy-dark);
+      background: var(--accent-dark);
     }
 
     .btn-light {
       background: #fff;
-      color: var(--burgundy-dark);
+      color: var(--accent-dark);
     }
 
     .btn-outline {
       background: transparent;
-      color: var(--burgundy);
-      border: 1.5px solid var(--burgundy);
+      color: var(--accent);
+      border: 1.5px solid var(--accent);
+    }
+
+    body.dark-theme .btn-outline {
+      color: #f3b5be;
+      border-color: #a83849;
     }
 
     .btn-success {
@@ -136,12 +154,12 @@
 
     .btn-sm {
       padding: 6px 10px;
-      font-size: 0.8rem;
+      font-size: 0.79rem;
       border-radius: 8px;
     }
 
     .container {
-      max-width: 1280px;
+      max-width: 1320px;
       margin: 20px auto;
       padding: 0 16px;
     }
@@ -158,16 +176,16 @@
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 18px;
-      padding: 22px;
+      padding: 20px;
       text-align: center;
       box-shadow: var(--shadow);
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
     .tables-hero h2 {
       margin: 0 0 6px;
-      color: var(--burgundy);
-      font-size: 1.5rem;
+      color: var(--accent);
+      font-size: 1.45rem;
     }
 
     .tables-hero p {
@@ -178,14 +196,14 @@
     .tables-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
-      gap: 16px;
+      gap: 15px;
     }
 
     .table-box {
       background: var(--card);
       border: 2px solid var(--border);
       border-radius: 18px;
-      padding: 22px 14px;
+      padding: 20px 14px;
       text-align: center;
       cursor: pointer;
       box-shadow: var(--shadow);
@@ -193,25 +211,24 @@
     }
 
     .table-box:hover {
-      border-color: var(--burgundy);
-      background: var(--burgundy-soft);
+      border-color: var(--accent);
+      background: var(--accent-soft);
       transform: translateY(-3px);
     }
 
     .table-box.busy {
       border-color: var(--gold);
-      background: #fffcf5;
     }
 
     .table-num {
-      font-size: 1.3rem;
+      font-size: 1.25rem;
       font-weight: 800;
-      color: var(--burgundy);
+      color: var(--accent);
       margin-bottom: 6px;
     }
 
     .table-sub {
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       color: var(--muted);
     }
 
@@ -222,20 +239,20 @@
       border-radius: 999px;
       font-size: 0.75rem;
       font-weight: 700;
-      background: #eef6f0;
+      background: rgba(27, 135, 84, 0.14);
       color: var(--success);
     }
 
     .table-box.busy .table-tag {
-      background: #fff2d6;
-      color: #9c6200;
+      background: rgba(199, 125, 0, 0.16);
+      color: var(--warn);
     }
 
     .categories-bar {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
     .cat-btn {
@@ -248,9 +265,9 @@
     }
 
     .cat-btn.active {
-      background: var(--burgundy);
+      background: var(--accent);
       color: #fff;
-      border-color: var(--burgundy);
+      border-color: var(--accent);
     }
 
     .menu-layout {
@@ -287,8 +304,8 @@
     .item-cat {
       font-size: 0.75rem;
       font-weight: 700;
-      color: var(--burgundy);
-      background: var(--burgundy-soft);
+      color: var(--accent);
+      background: var(--accent-soft);
       display: inline-block;
       padding: 2px 9px;
       border-radius: 999px;
@@ -318,7 +335,7 @@
 
     .item-price {
       font-weight: 800;
-      color: var(--burgundy-dark);
+      color: var(--accent);
       font-size: 1rem;
     }
 
@@ -333,8 +350,8 @@
 
     .side-panel h3 {
       margin: 0 0 12px;
-      color: var(--burgundy);
-      font-size: 1.1rem;
+      color: var(--accent);
+      font-size: 1.08rem;
     }
 
     .cart-row {
@@ -344,7 +361,7 @@
       gap: 8px;
       padding: 8px 0;
       border-bottom: 1px solid var(--border);
-      font-size: 0.9rem;
+      font-size: 0.88rem;
     }
 
     .qty-box {
@@ -357,9 +374,9 @@
       display: flex;
       justify-content: space-between;
       font-weight: 800;
-      font-size: 1.08rem;
-      margin: 14px 0;
-      color: var(--burgundy-dark);
+      font-size: 1.06rem;
+      margin: 12px 0;
+      color: var(--accent);
     }
 
     textarea, input, select {
@@ -368,7 +385,8 @@
       border: 1.5px solid var(--border);
       border-radius: 10px;
       font-size: 0.9rem;
-      background: #fff;
+      background: var(--card-2);
+      color: var(--text);
     }
 
     .tabs-bar {
@@ -385,14 +403,14 @@
     }
 
     .admin-tab.active {
-      background: var(--burgundy);
+      background: var(--accent);
       color: #fff;
-      border-color: var(--burgundy);
+      border-color: var(--accent);
     }
 
     .stats-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
       gap: 12px;
       margin-bottom: 16px;
     }
@@ -412,9 +430,9 @@
     }
 
     .stat-value {
-      font-size: 1.25rem;
+      font-size: 1.22rem;
       font-weight: 800;
-      color: var(--burgundy-dark);
+      color: var(--accent);
       margin-top: 4px;
     }
 
@@ -427,7 +445,7 @@
     .order-card {
       background: var(--card);
       border: 1.5px solid var(--border);
-      border-right: 5px solid var(--burgundy);
+      border-right: 5px solid var(--accent);
       border-radius: 16px;
       padding: 15px;
       box-shadow: var(--shadow);
@@ -435,7 +453,7 @@
 
     .order-card.done {
       border-right-color: var(--success);
-      opacity: 0.88;
+      opacity: 0.9;
     }
 
     .status-pill {
@@ -444,12 +462,12 @@
       border-radius: 999px;
       font-size: 0.78rem;
       font-weight: 700;
-      background: #fff3db;
-      color: #9c6200;
+      background: rgba(199, 125, 0, 0.16);
+      color: var(--warn);
     }
 
     .status-pill.done {
-      background: #e6f6ee;
+      background: rgba(27, 135, 84, 0.16);
       color: var(--success);
     }
 
@@ -473,6 +491,9 @@
       height: 145px;
       margin: 8px auto;
       display: block;
+      background: #fff;
+      padding: 6px;
+      border-radius: 10px;
     }
 
     .cashier-bottom-bar {
@@ -486,7 +507,22 @@
       gap: 10px;
     }
 
-    /* آلة حاسبة */
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.88rem;
+    }
+
+    .switch-row input[type="checkbox"] {
+      width: auto;
+      transform: scale(1.2);
+      cursor: pointer;
+    }
+
     .calc-display {
       width: 100%;
       padding: 12px;
@@ -494,7 +530,8 @@
       font-weight: 800;
       text-align: left;
       direction: ltr;
-      background: #faf7f8;
+      background: var(--card-2);
+      color: var(--text);
       border: 2px solid var(--border);
       border-radius: 12px;
       margin-bottom: 12px;
@@ -510,18 +547,19 @@
       padding: 12px;
       font-size: 1.05rem;
       font-weight: 800;
-      background: #f3ecee;
+      background: var(--card-2);
       color: var(--text);
+      border: 1px solid var(--border);
       border-radius: 10px;
     }
 
     .calc-key.op {
-      background: var(--burgundy-soft);
-      color: var(--burgundy-dark);
+      background: var(--accent-soft);
+      color: var(--accent);
     }
 
     .calc-key.eq {
-      background: var(--burgundy);
+      background: var(--accent);
       color: #fff;
     }
 
@@ -530,7 +568,7 @@
       bottom: 0;
       left: 0;
       right: 0;
-      background: #fff;
+      background: var(--card);
       border-top: 1px solid var(--border);
       padding: 9px 16px;
       display: flex;
@@ -538,14 +576,14 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       z-index: 35;
     }
 
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.55);
+      background: rgba(0, 0, 0, 0.6);
       display: none;
       align-items: center;
       justify-content: center;
@@ -558,11 +596,13 @@
     }
 
     .modal-box {
-      background: #fff;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
       border-radius: 18px;
       padding: 22px;
       width: 100%;
-      max-width: 400px;
+      max-width: 420px;
       box-shadow: var(--shadow);
     }
 
@@ -583,9 +623,20 @@
       gap: 12px;
     }
 
-    @media (max-width: 650px) {
+    @media (max-width: 680px) {
       .row-2 {
         grid-template-columns: 1fr;
+      }
+    }
+
+    @media print {
+      header, footer, .tabs-bar, .cashier-bottom-bar, button, .modal-backdrop {
+        display: none !important;
+      }
+      body {
+        background: #fff;
+        color: #000;
+        padding: 0;
       }
     }
   </style>
@@ -595,17 +646,19 @@
   <header>
     <div class="header-inner">
       <div class="brand">
-        <h1>☕ كافيه رامي رأفت</h1>
+        <h1 id="brandTitle">☕ كافيه رامي رأفت</h1>
         <p id="headerSub">اختر طرابيزتك للبدء في الطلب</p>
       </div>
       <div class="header-actions" id="customerHeaderActions">
         <span class="badge-table" id="currentTableBadge">لم تُختر طرابيزة بعد</span>
         <button class="btn-light btn-sm" id="changeTableBtn" style="display:none;" onclick="goToTablesScreen()">🪑 تغيير الطرابيزة</button>
+        <button class="btn-light btn-sm" onclick="toggleThemeQuick()">🌓 المظهر</button>
         <button class="btn-light btn-sm" onclick="openLoginModal()">🔐 الكاشير / الإدارة</button>
       </div>
       <div class="header-actions" id="adminHeaderActions" style="display:none;">
         <span class="badge-table" id="loggedUserBadge"></span>
         <button class="btn-light btn-sm" onclick="openCalcModal()">🧮 آلة حاسبة</button>
+        <button class="btn-light btn-sm" onclick="toggleThemeQuick()">🌓 المظهر</button>
         <button class="btn-light btn-sm" onclick="goToTablesScreen()">🪑 واجهة الطرابيزات</button>
         <button class="btn-danger btn-sm" onclick="logoutAdmin()">خروج</button>
       </div>
@@ -617,8 +670,8 @@
     <!-- 1) شاشة اختيار الطرابيزات أولاً -->
     <section id="tablesScreen" class="screen active">
       <div class="tables-hero">
-        <h2>أهلاً بك في كافيه رامي رأفت</h2>
-        <p>اضغط على مربع الطرابيزة الجالس عليها لفتح المنيو الخاص بطرابيزتك والبدء في الطلب</p>
+        <h2 id="heroWelcomeTitle">أهلاً بك في كافيه رامي رأفت</h2>
+        <p id="heroWelcomeSub">اضغط على مربع الطرابيزة الجالس عليها لفتح المنيو الخاص بطرابيزتك والبدء في الطلب</p>
       </div>
       <div class="tables-grid" id="tablesGrid"></div>
     </section>
@@ -634,8 +687,9 @@
           <div class="side-panel">
             <h3>🛒 سلة طلبات <span id="cartTableName"></span></h3>
             <div id="cartItemsList"></div>
+            <div style="font-size:0.84rem; color:var(--muted); margin-top:8px;" id="cartExtraInfo"></div>
             <div class="total-box">
-              <span>الإجمالي:</span>
+              <span>الإجمالي النهائي:</span>
               <span id="cartTotal">0 ج.م</span>
             </div>
             <div class="form-group">
@@ -655,28 +709,28 @@
 
     <!-- 3) شاشة الكاشير والإدارة -->
     <section id="adminScreen" class="screen">
-      <div class="tabs-bar">
+      <div class="tabs-bar" id="adminTabsBar">
         <button class="admin-tab active" data-tab="tabOrders" onclick="switchAdminTab('tabOrders', this)">🧾 طلبات الكاشير</button>
         <button class="admin-tab" data-tab="tabExpenses" onclick="switchAdminTab('tabExpenses', this)">💸 المصروفات</button>
-        <button class="admin-tab" data-tab="tabShift" onclick="switchAdminTab('tabShift', this)">🔒 تقفيل الوردية</button>
-        <button class="admin-tab" data-tab="tabMenu" onclick="switchAdminTab('tabMenu', this)">🍽️ إدارة المنيو والأقسام</button>
-        <button class="admin-tab" data-tab="tabTables" onclick="switchAdminTab('tabTables', this)">🪑 الطرابيزات و QR</button>
+        <button class="admin-tab admin-only-tab" data-tab="tabShift" onclick="switchAdminTab('tabShift', this)">🔒 تقفيل الوردية</button>
+        <button class="admin-tab admin-only-tab" data-tab="tabMenu" onclick="switchAdminTab('tabMenu', this)">🍽️ إدارة المنيو والأقسام</button>
+        <button class="admin-tab admin-only-tab" data-tab="tabTables" onclick="switchAdminTab('tabTables', this)">🪑 الطرابيزات و QR</button>
       </div>
 
-      <!-- تبويب طلبات الكاشير -->
+      <!-- طلبات الكاشير -->
       <div id="tabOrders" class="admin-tab-panel">
         <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:14px; align-items:center; justify-content:space-between;">
-          <h3 style="margin:0; color:var(--burgundy);">الطلبات الواردة لحظياً</h3>
+          <h3 style="margin:0; color:var(--accent);">الطلبات الواردة لحظياً</h3>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button class="btn-outline btn-sm" onclick="playAlertSound()">🔔 تجربة صوت التنبيه</button>
             <button class="btn-outline btn-sm" onclick="openCalcModal()">🧮 آلة حاسبة</button>
-            <button class="btn-danger btn-sm" onclick="clearCompletedOrders()">🗑️ حذف الطلبات المكتملة</button>
+            <button class="btn-danger btn-sm admin-only-tab" onclick="clearCompletedOrders()">🗑️ حذف الطلبات المكتملة</button>
           </div>
         </div>
         <div class="orders-grid" id="adminOrdersGrid"></div>
       </div>
 
-      <!-- تبويب المصروفات -->
+      <!-- المصروفات -->
       <div id="tabExpenses" class="admin-tab-panel" style="display:none;">
         <div class="row-2">
           <div class="side-panel">
@@ -686,7 +740,7 @@
               <input type="text" id="expenseTitleInput" placeholder="مثال: شراء حليب / بن / صيانة..." />
             </div>
             <div class="form-group">
-              <label>المبلغ (ج.م)</label>
+              <label>المبلغ</label>
               <input type="number" id="expenseAmountInput" min="1" placeholder="150" />
             </div>
             <button class="btn-primary" style="width:100%;" onclick="addExpense()">+ تسجيل المصروف</button>
@@ -700,8 +754,8 @@
         </div>
       </div>
 
-      <!-- تبويب تقفيل الوردية -->
-      <div id="tabShift" class="admin-tab-panel" style="display:none;">
+      <!-- تقفيل الوردية (للأدمن فقط) -->
+      <div id="tabShift" class="admin-tab-panel admin-only-panel" style="display:none;">
         <div class="stats-grid">
           <div class="stat-card">
             <div class="stat-label">إجمالي مبيعات الوردية</div>
@@ -721,15 +775,18 @@
           <div class="side-panel">
             <h3>تقفيل الوردية الحالية</h3>
             <div class="form-group">
-              <label>اسم الكاشير / المسؤول</label>
+              <label>اسم المسؤول / الكاشير</label>
               <input type="text" id="shiftCashierName" placeholder="مثال: رامي أو أحمد" />
             </div>
             <div class="form-group">
-              <label>النقدية الفعلية الموجودة بالدرج (ج.م)</label>
+              <label>النقدية الفعلية الموجودة بالدرج</label>
               <input type="number" id="shiftActualCash" min="0" placeholder="أدخل المبلغ الفعلي في الدرج" oninput="updateShiftDiffPreview()" />
             </div>
-            <div id="shiftDiffPreview" style="font-weight:800; margin-bottom:12px; color:var(--burgundy);">الفرق / العجز: 0 ج.م</div>
-            <button class="btn-success" style="width:100%;" onclick="closeCurrentShift()">🔒 اعتماد وتقفيل الوردية</button>
+            <div id="shiftDiffPreview" style="font-weight:800; margin-bottom:12px; color:var(--accent);">الفرق / العجز: 0 ج.م</div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn-success" style="flex:1;" onclick="closeCurrentShift()">🔒 اعتماد وتقفيل الوردية</button>
+              <button class="btn-outline" onclick="window.print()">🖨️ طباعة</button>
+            </div>
           </div>
 
           <div class="side-panel">
@@ -739,8 +796,8 @@
         </div>
       </div>
 
-      <!-- تبويب إدارة المنيو والأقسام -->
-      <div id="tabMenu" class="admin-tab-panel" style="display:none;">
+      <!-- إدارة المنيو والأقسام (للأدمن فقط) -->
+      <div id="tabMenu" class="admin-tab-panel admin-only-panel" style="display:none;">
         <div class="row-2" style="margin-bottom:18px;">
           <div class="side-panel" style="margin:0;">
             <h3>إضافة قسم جديد</h3>
@@ -759,7 +816,7 @@
             </div>
             <div class="row-2">
               <div class="form-group">
-                <label>السعر (ج.م)</label>
+                <label>السعر</label>
                 <input type="number" id="newItemPrice" placeholder="55" min="1" />
               </div>
               <div class="form-group">
@@ -781,8 +838,8 @@
         </div>
       </div>
 
-      <!-- تبويب الطرابيزات و QR -->
-      <div id="tabTables" class="admin-tab-panel" style="display:none;">
+      <!-- الطرابيزات و QR (للأدمن فقط) -->
+      <div id="tabTables" class="admin-tab-panel admin-only-panel" style="display:none;">
         <div class="side-panel" style="margin-bottom:16px;">
           <h3>تحديد عدد الطرابيزات وتوليد باركود QR لكل طرابيزة</h3>
           <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
@@ -793,45 +850,108 @@
         <div class="qr-grid" id="qrGrid"></div>
       </div>
 
-      <!-- تبويب الإعدادات والصلاحيات (محمي بباسورد فرعي ولا يظهر إلا بعد التحقق) -->
+      <!-- الإعدادات الشاملة للبرنامج (محمية بباسورد فرعي ومرئية للأدمن) -->
       <div id="tabSettings" class="admin-tab-panel" style="display:none;">
         <div class="row-2">
           <div class="side-panel">
-            <h3>الربط السحابي اللحظي (Firebase Realtime Database)</h3>
+            <h3>🏪 هوية الكافيه والأسعار</h3>
+            <div class="form-group">
+              <label>اسم الكافيه</label>
+              <input type="text" id="cafeNameInput" />
+            </div>
+            <div class="row-2">
+              <div class="form-group">
+                <label>رمز العملة</label>
+                <input type="text" id="currencyInput" placeholder="ج.م" />
+              </div>
+              <div class="form-group">
+                <label>نسبة الخدمة / الضريبة (%)</label>
+                <input type="number" id="extraPercentInput" min="0" max="50" step="0.5" />
+              </div>
+            </div>
+            <button class="btn-primary" style="width:100%;" onclick="saveCafeSettings()">💾 حفظ هوية الكافيه</button>
+          </div>
+
+          <div class="side-panel">
+            <h3>🎨 المظهر والتشغيل والتنبيهات</h3>
+            <div class="form-group">
+              <label>وضع الواجهة</label>
+              <select id="themeModeSelect">
+                <option value="light">نهاري / فاتح (Light)</option>
+                <option value="dark">داكن احترافي (Dark Mode)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>لون التمييز الأساسي</label>
+              <select id="accentColorSelect">
+                <option value="#8B2635|#691925">عنابي ملكي (الافتراضي)</option>
+                <option value="#9b2c2c|#742a2a">أحمر قرمزي</option>
+                <option value="#7c4a1d|#5c3512">بني كافيه محمص</option>
+                <option value="#1e5631|#143d22">أخضر زمردي</option>
+              </select>
+            </div>
+            <div class="switch-row">
+              <span>تفعيل صوت تنبيه الطلبات الجديدة</span>
+              <input type="checkbox" id="soundEnabledCheck" />
+            </div>
+            <div class="switch-row">
+              <span>دخول مباشر للطرابيزة عند مسح QR (?table=)</span>
+              <input type="checkbox" id="autoTableUrlCheck" />
+            </div>
+            <button class="btn-success" style="width:100%; margin-top:12px;" onclick="saveAppearanceSettings()">🎨 تطبيق وحفظ المظهر والتشغيل</button>
+          </div>
+        </div>
+
+        <div class="row-2">
+          <div class="side-panel">
+            <h3>☁️ الربط السحابي (Firebase Realtime Database)</h3>
             <div class="form-group">
               <label>رابط قاعدة البيانات</label>
               <input type="text" id="firebaseUrlInput" dir="ltr" />
             </div>
-            <button class="btn-success" onclick="saveFirebaseUrl()">🔗 حفظ وتفعيل السحابة</button>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn-success" onclick="saveFirebaseUrl()">🔗 حفظ وتفعيل السحابة</button>
+              <button class="btn-outline" onclick="pullCloudState()">🔄 مزامنة الآن</button>
+            </div>
           </div>
 
           <div class="side-panel">
-            <h3>كلمات المرور وباسورد الإعدادات الفرعي</h3>
+            <h3>🔐 كلمات المرور والصلاحيات</h3>
             <div class="form-group">
               <label>كلمة مرور الأدمن (admin)</label>
               <input type="text" id="adminPassInput" />
             </div>
             <div class="form-group">
-              <label>كلمة مرور المساعد / الكاشير (cashier1)</label>
+              <label>كلمة مرور الكاشير (cashier1)</label>
               <input type="text" id="cashierPassInput" />
             </div>
             <div class="form-group">
-              <label>الباسورد الفرعي لفتح زر الإعدادات</label>
+              <label>الباسورد الفرعي لفتح الإعدادات</label>
               <input type="text" id="settingsSubPassInput" />
             </div>
             <button class="btn-primary" onclick="savePasswords()">💾 حفظ كلمات المرور</button>
           </div>
         </div>
+
+        <div class="side-panel">
+          <h3>📦 النسخ الاحتياطي وإعادة الضبط</h3>
+          <div style="display:flex; flex-wrap:wrap; gap:10px;">
+            <button class="btn-outline" onclick="exportBackupJson()">⬇️ تحميل نسخة احتياطية JSON</button>
+            <button class="btn-outline" onclick="document.getElementById('importFileInput').click()">⬆️ استعادة نسخة JSON</button>
+            <input type="file" id="importFileInput" accept=".json" style="display:none;" onchange="importBackupJson(event)" />
+            <button class="btn-danger" onclick="resetAllDefaults()">⚠️ استعادة الضبط الافتراضي الكامل</button>
+          </div>
+        </div>
       </div>
 
-      <!-- زرار الإعدادات أسفل صفحة الكاشير مع باسورد فرعي -->
+      <!-- شريط سفلي أسفل صفحة الكاشير مع زرار الإعدادات المحمي بباسورد فرعي -->
       <div class="cashier-bottom-bar">
-        <div style="color:var(--muted); font-size:0.85rem;">
-          إدارة الوردية والمصروفات والطلبات مفعّلة بالكامل.
+        <div style="color:var(--muted); font-size:0.84rem;" id="rolePermissionHint">
+          صلاحيات الحساب الحالية مفعّلة.
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button class="btn-outline" onclick="openCalcModal()">🧮 آلة حاسبة</button>
-          <button class="btn-primary" onclick="requestSettingsAccess()">⚙️ الإعدادات (باسورد فرعي)</button>
+          <button class="btn-primary admin-only-tab" onclick="requestSettingsAccess()">⚙️ الإعدادات (باسورد فرعي)</button>
         </div>
       </div>
     </section>
@@ -840,13 +960,13 @@
 
   <footer>
     <div id="cloudStatusText">☁️ جاري الاتصال بالسحابة...</div>
-    <div>كافيه رامي رأفت — نظام إدارة الطرابيزات والمنيو</div>
+    <div id="footerBrandText">كافيه رامي رأفت — نظام إدارة الطرابيزات والمنيو</div>
   </footer>
 
   <!-- نافذة تسجيل الدخول -->
   <div class="modal-backdrop" id="loginModal">
     <div class="modal-box">
-      <h3 style="margin:0 0 12px; color:var(--burgundy);">تسجيل دخول الكاشير / الإدارة</h3>
+      <h3 style="margin:0 0 12px; color:var(--accent);">تسجيل دخول الكاشير / الإدارة</h3>
       <div class="form-group">
         <label>اسم المستخدم</label>
         <input type="text" id="loginUser" placeholder="admin أو cashier1" />
@@ -865,8 +985,8 @@
   <!-- نافذة الباسورد الفرعي للإعدادات -->
   <div class="modal-backdrop" id="subPassModal">
     <div class="modal-box">
-      <h3 style="margin:0 0 8px; color:var(--burgundy);">🔒 الباسورد الفرعي للإعدادات</h3>
-      <p style="margin:0 0 12px; font-size:0.85rem; color:var(--muted);">أدخل الباسورد الفرعي لفتح إعدادات السحابة والصلاحيات (الافتراضي: 9999).</p>
+      <h3 style="margin:0 0 8px; color:var(--accent);">🔒 الباسورد الفرعي للإعدادات</h3>
+      <p style="margin:0 0 12px; font-size:0.85rem; color:var(--muted);">أدخل الباسورد الفرعي لفتح إعدادات البرنامج الكاملة (الافتراضي: 9999).</p>
       <div class="form-group">
         <label>الباسورد الفرعي</label>
         <input type="password" id="subPassInput" placeholder="••••" />
@@ -882,7 +1002,7 @@
   <div class="modal-backdrop" id="calcModal">
     <div class="modal-box">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <h3 style="margin:0; color:var(--burgundy);">🧮 آلة حاسبة الكاشير</h3>
+        <h3 style="margin:0; color:var(--accent);">🧮 آلة حاسبة الكاشير</h3>
         <button class="btn-outline btn-sm" onclick="closeCalcModal()">إغلاق</button>
       </div>
       <input type="text" id="calcDisplay" class="calc-display" value="0" readonly />
@@ -917,6 +1037,13 @@
     const DEFAULT_FIREBASE_URL = "https://ramy-raafat-cafe-default-rtdb.firebaseio.com";
 
     const DEFAULT_STATE = {
+      cafeName: "كافيه رامي رأفت",
+      currency: "ج.م",
+      extraPercent: 0,
+      themeMode: "light",
+      accentPair: "#8B2635|#691925",
+      soundEnabled: true,
+      autoTableUrl: true,
       tablesCount: 12,
       categories: [
         "مشروبات ساخنة",
@@ -967,9 +1094,13 @@
       return (localStorage.getItem("ramy_cafe_fb_url") || DEFAULT_FIREBASE_URL).trim().replace(/\/+$/, "");
     }
 
+    function cur() {
+      return state.currency || "ج.م";
+    }
+
     function loadLocalState() {
       try {
-        const raw = localStorage.getItem("ramy_cafe_state_v2");
+        const raw = localStorage.getItem("ramy_cafe_state_v3");
         if (!raw) return structuredClone(DEFAULT_STATE);
         const parsed = JSON.parse(raw);
         return {
@@ -985,7 +1116,7 @@
     }
 
     function saveLocalState() {
-      localStorage.setItem("ramy_cafe_state_v2", JSON.stringify(state));
+      localStorage.setItem("ramy_cafe_state_v3", JSON.stringify(state));
     }
 
     async function pushCloudState() {
@@ -1022,7 +1153,7 @@
           const remoteOrders = Array.isArray(remote.orders) ? remote.orders : [];
           if (firstSyncDone) {
             const newOrders = remoteOrders.filter(o => !knownOrderIds.has(o.id) && o.status === "pending");
-            if (newOrders.length > 0 && currentRole) {
+            if (newOrders.length > 0 && currentRole && state.soundEnabled !== false) {
               playAlertSound();
             }
           }
@@ -1040,6 +1171,7 @@
             auth: { ...DEFAULT_STATE.auth, ...(remote.auth || {}) }
           };
           saveLocalState();
+          applyThemeAndBrand();
           renderAll();
         } else {
           firstSyncDone = true;
@@ -1062,6 +1194,7 @@
     }
 
     function playAlertSound() {
+      if (state.soundEnabled === false) return;
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         const ctx = new AudioCtx();
@@ -1076,6 +1209,25 @@
         osc.start();
         osc.stop(ctx.currentTime + 0.35);
       } catch {}
+    }
+
+    function applyThemeAndBrand() {
+      document.body.classList.toggle("dark-theme", state.themeMode === "dark");
+      const pair = (state.accentPair || "#8B2635|#691925").split("|");
+      document.documentElement.style.setProperty("--accent", pair[0] || "#8B2635");
+      document.documentElement.style.setProperty("--accent-dark", pair[1] || "#691925");
+
+      const name = state.cafeName || "كافيه رامي رأفت";
+      document.getElementById("brandTitle").textContent = `☕ ${name}`;
+      document.getElementById("heroWelcomeTitle").textContent = `أهلاً بك في ${name}`;
+      document.getElementById("footerBrandText").textContent = `${name} — نظام إدارة الطرابيزات والمنيو`;
+      document.title = `${name} — نظام الطرابيزات والمنيو والكاشير`;
+    }
+
+    async function toggleThemeQuick() {
+      state.themeMode = state.themeMode === "dark" ? "light" : "dark";
+      applyThemeAndBrand();
+      await pushCloudState();
     }
 
     function goToTablesScreen() {
@@ -1155,7 +1307,7 @@
               <p class="item-desc">${escapeHtml(item.desc || "")}</p>
             </div>
             <div class="item-footer">
-              <span class="item-price">${item.price} ج.م</span>
+              <span class="item-price">${item.price} ${cur()}</span>
               <button class="btn-primary btn-sm" onclick="addToCart('${item.id}')">+ أضف للطلب</button>
             </div>
           `;
@@ -1187,25 +1339,34 @@
       renderCart();
     }
 
+    function calcOrderTotals(listArr) {
+      const subtotal = listArr.reduce((sum, c) => sum + Number(c.price) * Number(c.qty), 0);
+      const pct = Number(state.extraPercent || 0);
+      const extra = Math.round(subtotal * (pct / 100));
+      return { subtotal, extra, total: subtotal + extra, pct };
+    }
+
     function renderCart() {
       const list = document.getElementById("cartItemsList");
       const totalEl = document.getElementById("cartTotal");
+      const infoEl = document.getElementById("cartExtraInfo");
+
       if (!cart.length) {
         list.innerHTML = `<p style="color:var(--muted); font-size:0.88rem; margin:6px 0;">السلة فارغة — اختر أصنافك من المنيو.</p>`;
-        totalEl.textContent = "0 ج.م";
+        infoEl.textContent = "";
+        totalEl.textContent = `0 ${cur()}`;
         return;
       }
 
-      let total = 0;
+      const t = calcOrderTotals(cart);
       list.innerHTML = "";
       cart.forEach(c => {
-        total += c.price * c.qty;
         const row = document.createElement("div");
         row.className = "cart-row";
         row.innerHTML = `
           <div>
             <div style="font-weight:700;">${escapeHtml(c.name)}</div>
-            <div style="font-size:0.8rem; color:var(--muted);">${c.price} × ${c.qty} = ${c.price * c.qty} ج.م</div>
+            <div style="font-size:0.8rem; color:var(--muted);">${c.price} × ${c.qty} = ${c.price * c.qty} ${cur()}</div>
           </div>
           <div class="qty-box">
             <button class="btn-outline btn-sm" onclick="changeQty('${c.id}', -1)">-</button>
@@ -1215,7 +1376,11 @@
         `;
         list.appendChild(row);
       });
-      totalEl.textContent = `${total} ج.م`;
+
+      infoEl.textContent = t.pct > 0
+        ? `الأصناف: ${t.subtotal} ${cur()} + خدمة/ضريبة (${t.pct}%): ${t.extra} ${cur()}`
+        : "";
+      totalEl.textContent = `${t.total} ${cur()}`;
     }
 
     async function submitCustomerOrder() {
@@ -1228,13 +1393,15 @@
         alert("أضف صنفاً واحداً على الأقل قبل إرسال الطلب.");
         return;
       }
-      const total = cart.reduce((sum, c) => sum + c.price * c.qty, 0);
+      const t = calcOrderTotals(cart);
       const note = document.getElementById("orderNote").value.trim();
       const order = {
         id: "ORD-" + Date.now(),
         table: selectedTable,
         items: cart.map(c => ({ ...c })),
-        total,
+        subtotal: t.subtotal,
+        extra: t.extra,
+        total: t.total,
         note,
         status: "pending",
         createdAt: new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" })
@@ -1263,7 +1430,7 @@
         const itemsText = o.items.map(i => `${i.name} (${i.qty})`).join("، ");
         div.innerHTML = `
           <div style="display:flex; justify-content:space-between; font-weight:700;">
-            <span>${o.createdAt} — ${o.total} ج.م</span>
+            <span>${o.createdAt} — ${o.total} ${cur()}</span>
             <span class="status-pill ${o.status === "done" ? "done" : ""}">${o.status === "done" ? "تم التنفيذ" : "قيد التحضير"}</span>
           </div>
           <div style="color:var(--muted); margin-top:3px;">${escapeHtml(itemsText)}</div>
@@ -1308,6 +1475,19 @@
       goToTablesScreen();
     }
 
+    function applyRolePermissionsUI() {
+      const isAdmin = currentRole === "admin";
+      document.querySelectorAll(".admin-only-tab").forEach(el => {
+        el.style.display = isAdmin ? "inline-block" : "none";
+      });
+      document.querySelectorAll(".admin-only-panel").forEach(el => {
+        if (!isAdmin) el.style.display = "none";
+      });
+      document.getElementById("rolePermissionHint").textContent = isAdmin
+        ? "صلاحية أدمن كاملة: إدارة الطلبات والمصروفات والوردية والمنيو والطرابيزات والإعدادات."
+        : "صلاحية كاشير فرعي: استقبال الطلبات وتسجيل المصروفات والآلة الحاسبة فقط.";
+    }
+
     function showAdminScreen() {
       document.getElementById("tablesScreen").classList.remove("active");
       document.getElementById("menuScreen").classList.remove("active");
@@ -1315,11 +1495,16 @@
       document.getElementById("customerHeaderActions").style.display = "none";
       document.getElementById("adminHeaderActions").style.display = "flex";
       document.getElementById("loggedUserBadge").textContent = currentRole === "admin" ? "👑 أدمن (admin)" : "🧾 كاشير (cashier1)";
-      document.getElementById("headerSub").textContent = "لوحة إدارة وكاشير كافيه رامي رأفت";
+      document.getElementById("headerSub").textContent = currentRole === "admin" ? "لوحة الإدارة الكاملة" : "شاشة الكاشير والمصروفات";
+      applyRolePermissionsUI();
       switchAdminTab("tabOrders", document.querySelector('.admin-tab[data-tab="tabOrders"]'));
     }
 
     function switchAdminTab(tabId, btnEl) {
+      if (currentRole !== "admin" && ["tabShift", "tabMenu", "tabTables", "tabSettings"].includes(tabId)) {
+        tabId = "tabOrders";
+        btnEl = document.querySelector('.admin-tab[data-tab="tabOrders"]');
+      }
       if (tabId === "tabSettings" && !settingsUnlocked) {
         requestSettingsAccess();
         return;
@@ -1333,6 +1518,7 @@
     }
 
     function requestSettingsAccess() {
+      if (currentRole !== "admin") return;
       if (settingsUnlocked) {
         document.querySelectorAll(".admin-tab").forEach(b => b.classList.remove("active"));
         document.querySelectorAll(".admin-tab-panel").forEach(p => {
@@ -1367,16 +1553,26 @@
 
     function renderAdminPanels() {
       if (!currentRole) return;
+      applyRolePermissionsUI();
       renderAdminOrders();
       renderExpenses();
-      renderShiftPanel();
-      renderMenuManage();
-      renderQrGrid();
-      document.getElementById("tablesCountInput").value = state.tablesCount;
-      document.getElementById("firebaseUrlInput").value = getFirebaseUrl();
-      document.getElementById("adminPassInput").value = state.auth.adminPass;
-      document.getElementById("cashierPassInput").value = state.auth.cashierPass;
-      document.getElementById("settingsSubPassInput").value = state.auth.settingsSubPass || "9999";
+      if (currentRole === "admin") {
+        renderShiftPanel();
+        renderMenuManage();
+        renderQrGrid();
+        document.getElementById("tablesCountInput").value = state.tablesCount;
+        document.getElementById("cafeNameInput").value = state.cafeName || "كافيه رامي رأفت";
+        document.getElementById("currencyInput").value = cur();
+        document.getElementById("extraPercentInput").value = state.extraPercent || 0;
+        document.getElementById("themeModeSelect").value = state.themeMode || "light";
+        document.getElementById("accentColorSelect").value = state.accentPair || "#8B2635|#691925";
+        document.getElementById("soundEnabledCheck").checked = state.soundEnabled !== false;
+        document.getElementById("autoTableUrlCheck").checked = state.autoTableUrl !== false;
+        document.getElementById("firebaseUrlInput").value = getFirebaseUrl();
+        document.getElementById("adminPassInput").value = state.auth.adminPass;
+        document.getElementById("cashierPassInput").value = state.auth.cashierPass;
+        document.getElementById("settingsSubPassInput").value = state.auth.settingsSubPass || "9999";
+      }
     }
 
     function renderAdminOrders() {
@@ -1389,19 +1585,19 @@
       state.orders.forEach(o => {
         const card = document.createElement("div");
         card.className = `order-card ${o.status === "done" ? "done" : ""}`;
-        const itemsHtml = o.items.map(i => `<div>• ${escapeHtml(i.name)} × ${i.qty} (${i.price * i.qty} ج.م)</div>`).join("");
+        const itemsHtml = o.items.map(i => `<div>• ${escapeHtml(i.name)} × ${i.qty} (${i.price * i.qty} ${cur()})</div>`).join("");
         card.innerHTML = `
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-            <strong style="font-size:1.05rem; color:var(--burgundy);">🪑 طرابيزة ${o.table}</strong>
+            <strong style="font-size:1.05rem; color:var(--accent);">🪑 طرابيزة ${o.table}</strong>
             <span class="status-pill ${o.status === "done" ? "done" : ""}">${o.status === "done" ? "مكتمل" : "جديد / قيد التحضير"}</span>
           </div>
           <div style="font-size:0.8rem; color:var(--muted); margin-bottom:8px;">وقت الطلب: ${o.createdAt}</div>
           <div style="font-size:0.9rem; margin-bottom:8px;">${itemsHtml}</div>
-          ${o.note ? `<div style="background:#fff8ea; padding:6px 10px; border-radius:8px; font-size:0.83rem; margin-bottom:8px;">ملاحظة: ${escapeHtml(o.note)}</div>` : ""}
-          <div style="font-weight:800; margin-bottom:10px;">الإجمالي: ${o.total} ج.م</div>
+          ${o.note ? `<div style="background:var(--card-2); border:1px solid var(--border); padding:6px 10px; border-radius:8px; font-size:0.83rem; margin-bottom:8px;">ملاحظة: ${escapeHtml(o.note)}</div>` : ""}
+          <div style="font-weight:800; margin-bottom:10px;">الإجمالي: ${o.total} ${cur()}</div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             ${o.status !== "done" ? `<button class="btn-success btn-sm" onclick="markOrderDone('${o.id}')">✔️ تم التنفيذ</button>` : ""}
-            <button class="btn-danger btn-sm" onclick="deleteOrder('${o.id}')">حذف</button>
+            ${currentRole === "admin" ? `<button class="btn-danger btn-sm" onclick="deleteOrder('${o.id}')">حذف</button>` : ""}
           </div>
         `;
         grid.appendChild(card);
@@ -1412,11 +1608,12 @@
       const ord = state.orders.find(o => o.id === orderId);
       if (ord) ord.status = "done";
       renderAdminOrders();
-      renderShiftPanel();
+      if (currentRole === "admin") renderShiftPanel();
       await pushCloudState();
     }
 
     async function deleteOrder(orderId) {
+      if (currentRole !== "admin") return;
       state.orders = state.orders.filter(o => o.id !== orderId);
       renderAdminOrders();
       renderShiftPanel();
@@ -1424,13 +1621,13 @@
     }
 
     async function clearCompletedOrders() {
+      if (currentRole !== "admin") return;
       state.orders = state.orders.filter(o => o.status !== "done");
       renderAdminOrders();
       renderShiftPanel();
       await pushCloudState();
     }
 
-    /* نظام المصروفات */
     async function addExpense() {
       const title = document.getElementById("expenseTitleInput").value.trim();
       const amount = Number(document.getElementById("expenseAmountInput").value);
@@ -1442,16 +1639,18 @@
         id: "EXP-" + Date.now(),
         title,
         amount,
+        by: currentRole || "cashier1",
         time: new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" })
       });
       document.getElementById("expenseTitleInput").value = "";
       document.getElementById("expenseAmountInput").value = "";
       renderExpenses();
-      renderShiftPanel();
+      if (currentRole === "admin") renderShiftPanel();
       await pushCloudState();
     }
 
     async function deleteExpense(id) {
+      if (currentRole !== "admin") return;
       state.expenses = state.expenses.filter(e => e.id !== id);
       renderExpenses();
       renderShiftPanel();
@@ -1470,7 +1669,7 @@
 
     function renderExpenses() {
       const total = getExpensesTotal();
-      document.getElementById("expensesTotalText").textContent = `إجمالي المصروفات: ${total} ج.م`;
+      document.getElementById("expensesTotalText").textContent = `إجمالي المصروفات: ${total} ${cur()}`;
       const list = document.getElementById("expensesList");
       if (!state.expenses.length) {
         list.innerHTML = `<p style="color:var(--muted); font-size:0.85rem;">لا توجد مصروفات مسجلة حالياً.</p>`;
@@ -1486,23 +1685,22 @@
             <div style="font-size:0.78rem; color:var(--muted);">${e.time}</div>
           </div>
           <div style="display:flex; align-items:center; gap:8px;">
-            <strong style="color:var(--danger);">${e.amount} ج.م</strong>
-            <button class="btn-danger btn-sm" onclick="deleteExpense('${e.id}')">حذف</button>
+            <strong style="color:var(--danger);">${e.amount} ${cur()}</strong>
+            ${currentRole === "admin" ? `<button class="btn-danger btn-sm" onclick="deleteExpense('${e.id}')">حذف</button>` : ""}
           </div>
         `;
         list.appendChild(row);
       });
     }
 
-    /* نظام تقفيل الوردية */
     function renderShiftPanel() {
       const sales = getShiftSalesTotal();
       const expenses = getExpensesTotal();
       const expected = sales - expenses;
 
-      document.getElementById("shiftSalesVal").textContent = `${sales} ج.م`;
-      document.getElementById("shiftExpensesVal").textContent = `${expenses} ج.م`;
-      document.getElementById("shiftExpectedVal").textContent = `${expected} ج.م`;
+      document.getElementById("shiftSalesVal").textContent = `${sales} ${cur()}`;
+      document.getElementById("shiftExpensesVal").textContent = `${expenses} ${cur()}`;
+      document.getElementById("shiftExpectedVal").textContent = `${expected} ${cur()}`;
       updateShiftDiffPreview();
 
       const closedList = document.getElementById("closedShiftsList");
@@ -1515,9 +1713,9 @@
         const div = document.createElement("div");
         div.style.cssText = "padding:10px 0; border-bottom:1px dashed var(--border); font-size:0.85rem;";
         div.innerHTML = `
-          <div style="font-weight:800; color:var(--burgundy);">${escapeHtml(s.cashier)} — ${s.closedAt}</div>
-          <div>مبيعات: ${s.sales} ج.م | مصروفات: ${s.expenses} ج.م | متوقع: ${s.expected} ج.م</div>
-          <div>الفعلي: ${s.actualCash} ج.م | الفرق: ${s.diff} ج.م</div>
+          <div style="font-weight:800; color:var(--accent);">${escapeHtml(s.cashier)} — ${s.closedAt}</div>
+          <div>مبيعات: ${s.sales} ${cur()} | مصروفات: ${s.expenses} ${cur()} | متوقع: ${s.expected} ${cur()}</div>
+          <div>الفعلي: ${s.actualCash} ${cur()} | الفرق: ${s.diff} ${cur()}</div>
         `;
         closedList.appendChild(div);
       });
@@ -1528,12 +1726,13 @@
       const actualRaw = document.getElementById("shiftActualCash").value;
       const actual = actualRaw === "" ? expected : Number(actualRaw);
       const diff = actual - expected;
-      const label = diff === 0 ? "مطابق تماماً (0 ج.م)" : diff > 0 ? `زيادة / فائض: +${diff} ج.م` : `عجز: ${diff} ج.م`;
+      const label = diff === 0 ? `مطابق تماماً (0 ${cur()})` : diff > 0 ? `زيادة / فائض: +${diff} ${cur()}` : `عجز: ${diff} ${cur()}`;
       document.getElementById("shiftDiffPreview").textContent = `الفرق / العجز: ${label}`;
     }
 
     async function closeCurrentShift() {
-      const cashier = document.getElementById("shiftCashierName").value.trim() || (currentRole === "admin" ? "أدمن" : "كاشير 1");
+      if (currentRole !== "admin") return;
+      const cashier = document.getElementById("shiftCashierName").value.trim() || "أدمن";
       const sales = getShiftSalesTotal();
       const expenses = getExpensesTotal();
       const expected = sales - expenses;
@@ -1560,7 +1759,6 @@
       alert("تم تقفيل الوردية وبدء وردية جديدة بنجاح!");
     }
 
-    /* الآلة الحاسبة */
     function openCalcModal() {
       document.getElementById("calcModal").classList.add("open");
     }
@@ -1598,7 +1796,6 @@
       }
     }
 
-    /* إدارة المنيو والطرابيزات والإعدادات */
     function renderMenuManage() {
       const catSelect = document.getElementById("newItemCategory");
       catSelect.innerHTML = "";
@@ -1629,7 +1826,7 @@
         row.innerHTML = `
           <div>
             <strong>${escapeHtml(item.name)}</strong>
-            <span style="color:var(--muted); font-size:0.82rem;"> (${escapeHtml(item.category)} — ${item.price} ج.م)</span>
+            <span style="color:var(--muted); font-size:0.82rem;"> (${escapeHtml(item.category)} — ${item.price} ${cur()})</span>
           </div>
           <button class="btn-danger btn-sm" onclick="deleteMenuItem('${item.id}')">حذف</button>
         `;
@@ -1714,13 +1911,36 @@
         const card = document.createElement("div");
         card.className = "qr-card";
         card.innerHTML = `
-          <div style="font-weight:800; color:var(--burgundy);">🪑 طرابيزة ${i}</div>
+          <div style="font-weight:800; color:var(--accent);">🪑 طرابيزة ${i}</div>
           <img src="${qrImgUrl}" alt="QR طرابيزة ${i}" />
           <div style="font-size:0.75rem; color:var(--muted); word-break:break-all; margin-bottom:8px;">${tableUrl}</div>
           <button class="btn-outline btn-sm" onclick="selectTable(${i})">فتح كعميل</button>
         `;
         qrGrid.appendChild(card);
       }
+    }
+
+    async function saveCafeSettings() {
+      const name = document.getElementById("cafeNameInput").value.trim() || "كافيه رامي رأفت";
+      const currency = document.getElementById("currencyInput").value.trim() || "ج.م";
+      const pct = Math.max(0, Math.min(50, Number(document.getElementById("extraPercentInput").value || 0)));
+      state.cafeName = name;
+      state.currency = currency;
+      state.extraPercent = pct;
+      applyThemeAndBrand();
+      renderAll();
+      await pushCloudState();
+      alert("تم حفظ هوية الكافيه والإعدادات المالية.");
+    }
+
+    async function saveAppearanceSettings() {
+      state.themeMode = document.getElementById("themeModeSelect").value;
+      state.accentPair = document.getElementById("accentColorSelect").value;
+      state.soundEnabled = document.getElementById("soundEnabledCheck").checked;
+      state.autoTableUrl = document.getElementById("autoTableUrlCheck").checked;
+      applyThemeAndBrand();
+      await pushCloudState();
+      alert("تم حفظ المظهر وإعدادات التشغيل.");
     }
 
     async function saveFirebaseUrl() {
@@ -1750,6 +1970,47 @@
       alert("تم حفظ كلمات المرور والباسورد الفرعي بنجاح.");
     }
 
+    function exportBackupJson() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `ramy-raafat-cafe-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+    }
+
+    async function importBackupJson(ev) {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        if (!parsed || typeof parsed !== "object") throw new Error();
+        state = {
+          ...structuredClone(DEFAULT_STATE),
+          ...parsed,
+          auth: { ...DEFAULT_STATE.auth, ...(parsed.auth || {}) }
+        };
+        applyThemeAndBrand();
+        renderAll();
+        await pushCloudState();
+        alert("تم استعادة النسخة الاحتياطية بنجاح.");
+      } catch {
+        alert("ملف النسخة الاحتياطية غير صالح.");
+      }
+      ev.target.value = "";
+    }
+
+    async function resetAllDefaults() {
+      if (!confirm("هل أنت متأكد من استعادة الضبط الافتراضي الكامل للبرنامج؟")) return;
+      const keepAuth = { ...state.auth };
+      state = structuredClone(DEFAULT_STATE);
+      state.auth = keepAuth;
+      applyThemeAndBrand();
+      renderAll();
+      await pushCloudState();
+      alert("تمت استعادة الضبط الافتراضي.");
+    }
+
     function escapeHtml(str) {
       return String(str)
         .replace(/&/g, "&amp;")
@@ -1764,19 +2025,22 @@
       if (currentRole) {
         renderAdminOrders();
         renderExpenses();
-        renderShiftPanel();
+        if (currentRole === "admin") renderShiftPanel();
       }
     }
 
     (async function init() {
+      applyThemeAndBrand();
       renderTablesGrid();
       await pullCloudState();
       setInterval(pullCloudState, 4000);
 
-      const params = new URLSearchParams(window.location.search);
-      const tParam = Number(params.get("table"));
-      if (tParam && tParam >= 1 && tParam <= state.tablesCount) {
-        selectTable(tParam);
+      if (state.autoTableUrl !== false) {
+        const params = new URLSearchParams(window.location.search);
+        const tParam = Number(params.get("table"));
+        if (tParam && tParam >= 1 && tParam <= state.tablesCount) {
+          selectTable(tParam);
+        }
       }
     })();
   </script>
