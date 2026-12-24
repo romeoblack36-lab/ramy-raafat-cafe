@@ -1,2002 +1,439 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" class="dark">
+<html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>KANAKA - قعدة بـ وش - | نظام الكاشير والإدارة</title>
-    <meta name="theme-color" content="#0f0d0c">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="KANAKA">
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Cairo', 'system-ui', 'sans-serif'],
-                    }
-                }
-            }
-        }
-    </script>
-    <!-- Google Fonts (Cairo) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <!-- Font Awesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <style>
-        * { font-family: 'Cairo', sans-serif; -webkit-tap-highlight-color: transparent; }
-        ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: #475569; border-radius: 99px; }
-        ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#121214" />
+  <title>KANAKA - قعدة بـ وش -</title>
+  <style>
+    :root {
+      --bg: #121214;
+      --card: #1b1b1f;
+      --surface: #25252b;
+      --accent: #f59e0b;
+      --accent-2: #ef4444;
+      --text: #f9fafb;
+      --muted: #9ca3af;
+      --ok: #10b981;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); min-height: 100vh; }
+    .lock-screen {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
+      background: radial-gradient(circle at top, #271d12 0%, var(--bg) 65%);
+    }
+    .lock-card {
+      width: 100%; max-width: 390px; background: var(--card); border: 1px solid #2e2e36;
+      border-radius: 22px; padding: 28px 22px; text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,.55);
+    }
+    .logo-svg { width: 68px; height: 68px; margin: 0 auto 10px; display: block; }
+    .brand-title { font-size: 28px; font-weight: 800; color: var(--accent); letter-spacing: 1px; margin: 0; }
+    .brand-sub { color: var(--muted); margin: 4px 0 12px; font-size: 14px; }
+    .dots { display: flex; justify-content: center; gap: 12px; margin: 18px 0; }
+    .dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--accent); transition: .15s; }
+    .dot.filled { background: var(--accent); }
+    .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; direction: ltr; }
+    .key {
+      height: 54px; border: 0; border-radius: 14px; background: var(--surface); color: var(--text);
+      font-size: 20px; font-weight: 700; cursor: pointer; transition: .12s;
+    }
+    .key:active { transform: scale(.96); }
+    .key.clear { background: #3b1d22; color: #fca5a5; font-size: 15px; }
+    .key.enter { background: var(--accent); color: #111; font-size: 15px; }
+    .msg { min-height: 22px; margin-top: 12px; font-size: 13px; color: #fca5a5; }
+    .msg.ok { color: var(--ok); }
 
-        /* Mobile-style toggle switches */
-        .toggle-checkbox:checked { right: auto; left: 2px; }
-        .toggle-checkbox:checked + .toggle-label { background-color: #d97706; }
-        .toggle-label { transition: background-color 0.25s ease; }
-        .toggle-checkbox { transition: all 0.25s ease; right: 2px; }
-
-        body.font-sm { font-size: 13px; }
-        body.font-md { font-size: 14px; }
-        body.font-lg { font-size: 16px; }
-
-        /* Thermal Receipt Print Styling (80mm / 58mm) */
-        @media print {
-            body * { visibility: hidden !important; }
-            #print-area, #print-area * { visibility: visible !important; }
-            #print-area {
-                position: fixed !important;
-                left: 0 !important;
-                top: 0 !important;
-                width: 80mm !important;
-                margin: 0 !important;
-                padding: 4mm !important;
-                background: #fff !important;
-                color: #000 !important;
-                font-size: 12px !important;
-                line-height: 1.5 !important;
-            }
-            body.receipt-58 #print-area { width: 58mm !important; font-size: 10px !important; }
-        }
-    </style>
+    .app { display: none; min-height: 100vh; }
+    header {
+      position: sticky; top: 0; z-index: 10; background: var(--card); border-bottom: 1px solid #2d2d35;
+      padding: 12px 18px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+    }
+    .nav { display: flex; flex-wrap: wrap; gap: 8px; }
+    button.btn {
+      border: 0; border-radius: 10px; padding: 9px 14px; font-weight: 700; cursor: pointer;
+      background: var(--surface); color: var(--text); font-size: 13px;
+    }
+    button.btn.primary { background: var(--accent); color: #111; }
+    button.btn.danger { background: var(--danger); color: #fff; }
+    .container { max-width: 1180px; margin: 0 auto; padding: 18px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
+    .card { background: var(--card); border: 1px solid #2c2c34; border-radius: 16px; padding: 16px; }
+    .menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 10px; }
+    .item-btn {
+      background: var(--surface); border: 1px solid #353540; border-radius: 12px; padding: 12px;
+      color: var(--text); text-align: right; cursor: pointer;
+    }
+    .item-btn strong { display: block; font-size: 15px; }
+    .item-btn span { color: var(--accent); font-size: 13px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { border-bottom: 1px solid #2c2c34; padding: 8px; text-align: right; }
+    input, select {
+      width: 100%; padding: 9px 11px; border-radius: 10px; border: 1px solid #383844;
+      background: var(--surface); color: var(--text); margin-bottom: 8px;
+    }
+    .badge { padding: 4px 9px; border-radius: 999px; font-size: 12px; background: #26332c; color: #6ee7b7; }
+    .hidden { display: none !important; }
+  </style>
 </head>
-<body class="font-md bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen transition-colors duration-200 overflow-x-hidden">
+<body>
 
-    <!-- ==================== TOAST NOTIFICATION CONTAINER ==================== -->
-    <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] flex flex-col gap-2 w-[92%] max-w-sm pointer-events-none"></div>
+  <section id="lockScreen" class="lock-screen">
+    <div class="lock-card">
+      <svg class="logo-svg" viewBox="0 0 100 100" aria-label="KANAKA">
+        <circle cx="50" cy="54" r="32" fill="#2a1617" stroke="#ef4444" stroke-width="4"/>
+        <path d="M36 74 L42 36 L60 36 L66 74 Z" fill="#f59e0b"/>
+        <rect x="46" y="47" width="10" height="14" rx="3" fill="#121214"/>
+        <path d="M60 44 L79 44" stroke="#ef4444" stroke-width="5" stroke-linecap="round"/>
+        <path d="M51 12 Q56 21 51 30" fill="none" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/>
+      </svg>
+      <h1 class="brand-title">KANAKA</h1>
+      <div class="brand-sub">- قعدة بـ وش -</div>
+      <div style="font-size:12px;color:var(--muted)">نظام دخول مشفّر — أدخل رمز الدخول</div>
 
-    <!-- ==================== MODAL OVERLAY ==================== -->
-    <div id="modal-overlay" class="fixed inset-0 bg-black/65 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-        <div id="modal-box" class="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 w-full max-w-lg max-h-[90vh] overflow-y-auto p-5"></div>
+      <div class="dots" id="pinDots">
+        <span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      </div>
+
+      <div class="keypad">
+        <button class="key" data-k="1">1</button>
+        <button class="key" data-k="2">2</button>
+        <button class="key" data-k="3">3</button>
+        <button class="key" data-k="4">4</button>
+        <button class="key" data-k="5">5</button>
+        <button class="key" data-k="6">6</button>
+        <button class="key" data-k="7">7</button>
+        <button class="key" data-k="8">8</button>
+        <button class="key" data-k="9">9</button>
+        <button class="key clear" id="btnClear">مسح</button>
+        <button class="key" data-k="0">0</button>
+        <button class="key enter" id="btnEnter">دخول</button>
+      </div>
+      <div id="lockMsg" class="msg"></div>
     </div>
+  </section>
 
-    <!-- ==================== PRINT AREA (THERMAL RECEIPT) ==================== -->
-    <div id="print-area" class="hidden bg-white text-black p-4 font-mono text-xs" dir="rtl"></div>
+  <div id="app" class="app">
+    <header>
+      <div>
+        <strong style="color:var(--accent);font-size:18px">KANAKA</strong>
+        <span style="color:var(--muted);font-size:12px"> - قعدة بـ وش - </span>
+        <span id="userBadge" class="badge"></span>
+      </div>
+      <div class="nav">
+        <button class="btn primary" data-tab="pos">الكاشير</button>
+        <button class="btn rbac-partner" data-tab="menu">المنيو</button>
+        <button class="btn rbac-partner" data-tab="reports">التقارير</button>
+        <button class="btn rbac-partner" data-tab="audit">سجل الرقابة</button>
+        <button class="btn" id="btnSync">مزامنة الآن</button>
+        <button class="btn danger" id="btnLogout">خروج</button>
+      </div>
+    </header>
 
-    <!-- ==================== SCREEN 1: CLEAN ENCRYPTED LOGIN ==================== -->
-    <section id="login-screen" class="min-h-screen flex flex-col items-center justify-center p-4 bg-gradient-to-br from-[#0f0d0c] via-[#1a1614] to-[#2c1510] text-white">
-        <div class="w-full max-w-sm bg-[#1a1614]/95 backdrop-blur-xl border border-[#3d3129] rounded-3xl p-6 sm:p-7 shadow-2xl">
-            <div class="text-center mb-7">
-                <div class="w-20 h-20 mx-auto mb-3.5 flex items-center justify-center drop-shadow-[0_6px_18px_rgba(220,38,38,0.35)]">
-                    <svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-label="KANAKA Logo">
-                        <!-- Steam Line -->
-                        <path d="M57 44 C54 31, 63 22, 59 6" fill="none" stroke="#f5b000" stroke-width="5" stroke-linecap="round"/>
-                        <!-- Red Circle with Black Outline -->
-                        <circle cx="60" cy="68" r="32" fill="#dc2626" stroke="#000000" stroke-width="4.5"/>
-                        <!-- Golden Kanaka Handle -->
-                        <path d="M62 67 L94 56 C97 55, 99 59, 95 61 L63 72 Z" fill="#f5b000" stroke="#000000" stroke-width="3" stroke-linejoin="round"/>
-                        <!-- Golden Kanaka Body -->
-                        <path d="M46 46 L68 46 L68 54 L76 92 C77 95, 74 97, 71 97 L43 97 C40 97, 37 95, 38 92 L46 54 Z" fill="#f5b000" stroke="#000000" stroke-width="3.5" stroke-linejoin="round"/>
-                        <!-- Handle Rivet Plate -->
-                        <rect x="52" y="61" width="10" height="16" rx="4" fill="#fbbf24" stroke="#000000" stroke-width="2.5"/>
-                        <circle cx="57" cy="67" r="1.8" fill="#000000"/>
-                        <circle cx="57" cy="72" r="1.8" fill="#000000"/>
-                    </svg>
-                </div>
-                <h1 id="login-cafe-name" class="text-3xl font-black tracking-wider text-[#f5b000]">KANAKA</h1>
-                <p class="text-sm font-bold text-[#fbbf24] mt-0.5">- قعدة بـ وش -</p>
-                <p class="text-stone-400 text-xs mt-2 flex items-center justify-center gap-1.5">
-                    <i class="fa-solid fa-lock text-emerald-400"></i>
-                    نظام دخول مشفّر — أدخل رمز الدخول
-                </p>
-            </div>
-
-            <!-- Masked PIN Dots -->
-            <div class="mb-5">
-                <div class="flex justify-center gap-4 mb-2">
-                    <div class="pin-dot w-4 h-4 rounded-full border-2 border-slate-500 transition-all duration-150"></div>
-                    <div class="pin-dot w-4 h-4 rounded-full border-2 border-slate-500 transition-all duration-150"></div>
-                    <div class="pin-dot w-4 h-4 rounded-full border-2 border-slate-500 transition-all duration-150"></div>
-                    <div class="pin-dot w-4 h-4 rounded-full border-2 border-slate-500 transition-all duration-150"></div>
-                </div>
-                <p id="lockout-warning" class="hidden text-center text-xs font-bold text-red-400 bg-red-500/15 border border-red-500/30 rounded-xl py-2 px-3 mt-3"></p>
-            </div>
-
-            <!-- Mobile-Only Biometric Login Button (Hidden on Windows/Desktop) -->
-            <div id="biometric-login-box" class="mb-4 hidden">
-                <button onclick="loginWithBiometric()" id="btn-biometric-login" class="w-full py-3 rounded-xl bg-gradient-to-l from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 active:scale-[0.98] text-white font-extrabold text-sm shadow-lg shadow-emerald-600/25 flex items-center justify-center gap-2 transition">
-                    <i class="fa-solid fa-fingerprint text-lg"></i> الدخول بالبصمة / Face ID
-                </button>
-            </div>
-
-            <!-- Numeric Keypad -->
-            <div class="grid grid-cols-3 gap-2.5">
-                <button onclick="pressPin('1')" class="h-14 rounded-2xl bg-slate-800/90 hover:bg-slate-700 active:scale-95 text-xl font-bold transition border border-slate-700/50">1</button>
-                <button onclick="pressPin('2')" class="h-14 rounded-2xl bg-slate-800/90 hover:bg-slate-700 active:scale-95 text-xl font-bold transition border border-slate-700/50">2</button>
-                <button onclick="pressPin('3')" class="h-14 rounded-2xl bg-slate-800/90 hover:bg-slate-700 active:scale-95 text-xl font-bold transition border border-slate-700/50">3</button>
-                <button onclick="pressPin('4')" class="h-14 rounded-2xl bg-slate-800/90 hover:bg-slate-700 active:scale-95 text-xl font-bold transition border border-slate-700/50">4</button>
-                <button onclick="pressPin('5')" class="h-14 rounded-2xl bg-slate-800/90 hover:bg-slate-700 active:scale-95 text-xl font-bold transition border border-slate-700/50">5</button>
-                <button onclick="pressPin('6')" class="h-14 rounded-2xl bg-slate-800/90 hover:bg-slate-700 active:scale-95 text-xl font-bold transition border border-slate-700/50">6</button>
-                <button onclick="pressPin('7')" class="h-14 rounded-2xl bg-slate-800/90 hover:bg-slate-700 active:scale-95 text-xl font-bold transition border border-slate-700/50">7</button>
-                <button onclick="pressPin('8')" class="h-14 rounded-2xl bg-slate-800/90 hover:bg-slate-700 active:scale-95 text-xl font-bold transition border border-slate-700/50">8</button>
-                <button onclick="pressPin('9')" class="h-14 rounded-2xl bg-slate-800/90 hover:bg-slate-700 active:scale-95 text-xl font-bold transition border border-slate-700/50">9</button>
-                <button onclick="clearPin()" class="h-14 rounded-2xl bg-red-500/15 text-red-400 hover:bg-red-500/25 active:scale-95 text-sm font-bold transition border border-red-500/20">مسح</button>
-                <button onclick="pressPin('0')" class="h-14 rounded-2xl bg-slate-800/90 hover:bg-slate-700 active:scale-95 text-xl font-bold transition border border-slate-700/50">0</button>
-                <button onclick="submitPin()" class="h-14 rounded-2xl bg-amber-600 hover:bg-amber-500 active:scale-95 text-white text-sm font-extrabold transition shadow-lg shadow-amber-600/25">دخول</button>
-            </div>
+    <main class="container">
+      <section id="tab-pos" class="grid">
+        <div class="card" style="grid-column: span 2;">
+          <h3>الأصناف</h3>
+          <div id="menuGrid" class="menu-grid"></div>
         </div>
-    </section>
-
-    <!-- ==================== SCREEN 2: MAIN APPLICATION ==================== -->
-    <div id="app-screen" class="hidden min-h-screen flex flex-col md:flex-row">
-
-        <!-- DESKTOP SIDEBAR (WINDOWS) -->
-        <aside class="hidden md:flex md:w-60 lg:w-64 shrink-0 flex-col bg-white dark:bg-[#1a1614] border-l border-slate-200 dark:border-[#332a24] p-4 sticky top-0 h-screen">
-            <div class="flex items-center gap-3 pb-4 mb-4 border-b border-slate-200 dark:border-[#332a24]">
-                <div class="w-11 h-11 rounded-xl bg-[#0f0d0c] border border-[#332a24] flex items-center justify-center p-1 shadow shrink-0">
-                    <svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M57 44 C54 31, 63 22, 59 6" fill="none" stroke="#f5b000" stroke-width="6" stroke-linecap="round"/>
-                        <circle cx="60" cy="68" r="32" fill="#dc2626" stroke="#000000" stroke-width="4.5"/>
-                        <path d="M62 67 L94 56 C97 55, 99 59, 95 61 L63 72 Z" fill="#f5b000" stroke="#000000" stroke-width="3" stroke-linejoin="round"/>
-                        <path d="M46 46 L68 46 L68 54 L76 92 C77 95, 74 97, 71 97 L43 97 C40 97, 37 95, 38 92 L46 54 Z" fill="#f5b000" stroke="#000000" stroke-width="3.5" stroke-linejoin="round"/>
-                        <rect x="52" y="61" width="10" height="16" rx="4" fill="#fbbf24" stroke="#000000" stroke-width="2.5"/>
-                    </svg>
-                </div>
-                <div class="min-w-0">
-                    <h2 id="sidebar-cafe-name" class="font-black text-base tracking-wide text-[#f5b000] truncate">KANAKA</h2>
-                    <p id="sidebar-user-name" class="text-[11px] text-amber-600 dark:text-[#fbbf24] font-bold truncate">-</p>
-                </div>
-            </div>
-
-            <nav class="flex-1 space-y-1.5">
-                <button onclick="switchTab('pos')" data-tab="pos" class="nav-tab w-full px-3.5 py-2.5 rounded-xl text-sm font-bold flex items-center gap-3 bg-amber-600 text-white transition">
-                    <i class="fa-solid fa-cash-register w-5"></i> الكاشير (POS)
-                </button>
-                <button onclick="switchTab('inventory')" data-tab="inventory" class="nav-tab w-full px-3.5 py-2.5 rounded-xl text-sm font-bold flex items-center gap-3 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-                    <i class="fa-solid fa-boxes-stacked w-5"></i> المخزن (المونة)
-                    <span id="sidebar-low-stock-badge" class="hidden mr-auto px-1.5 py-0.5 text-[10px] rounded-full bg-red-600 text-white">0</span>
-                </button>
-                <button onclick="switchTab('expenses')" data-tab="expenses" class="nav-tab w-full px-3.5 py-2.5 rounded-xl text-sm font-bold flex items-center gap-3 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-                    <i class="fa-solid fa-wallet w-5"></i> المصاريف
-                </button>
-                <!-- Partner-Only Navigation -->
-                <button onclick="switchTab('reports')" data-tab="reports" class="partner-only nav-tab w-full px-3.5 py-2.5 rounded-xl text-sm font-bold flex items-center gap-3 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-                    <i class="fa-solid fa-chart-pie w-5"></i> تقارير الشركاء
-                </button>
-                <button onclick="switchTab('audit')" data-tab="audit" class="partner-only nav-tab w-full px-3.5 py-2.5 rounded-xl text-sm font-bold flex items-center gap-3 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-                    <i class="fa-solid fa-shield-halved w-5"></i> سجل الرقابة
-                </button>
-                <button onclick="switchTab('settings')" data-tab="settings" class="partner-only nav-tab w-full px-3.5 py-2.5 rounded-xl text-sm font-bold flex items-center gap-3 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-                    <i class="fa-solid fa-sliders w-5"></i> لوحة الإدارة والإعدادات
-                </button>
-            </nav>
-
-            <div class="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2">
-                <button onclick="openShiftModal()" class="w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold flex items-center justify-center gap-2 transition">
-                    <i class="fa-solid fa-clock"></i> إدارة الوردية
-                </button>
-                <button onclick="logout()" class="w-full py-2 rounded-xl bg-red-500/15 text-red-600 dark:text-red-400 hover:bg-red-500/25 text-xs font-bold flex items-center justify-center gap-2 transition">
-                    <i class="fa-solid fa-right-from-bracket"></i> تسجيل الخروج
-                </button>
-            </div>
-        </aside>
-
-        <!-- CONTENT WRAPPER -->
-        <div class="flex-1 flex flex-col min-w-0 pb-20 md:pb-0">
-            <!-- Top Header -->
-            <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 px-3 sm:px-5 py-2.5">
-                <div class="flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-2.5 min-w-0">
-                        <div class="md:hidden w-10 h-10 rounded-xl bg-[#0f0d0c] border border-[#332a24] flex items-center justify-center p-1 shadow shrink-0">
-                            <svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
-                                <path d="M57 44 C54 31, 63 22, 59 6" fill="none" stroke="#f5b000" stroke-width="6" stroke-linecap="round"/>
-                                <circle cx="60" cy="68" r="32" fill="#dc2626" stroke="#000000" stroke-width="4.5"/>
-                                <path d="M62 67 L94 56 C97 55, 99 59, 95 61 L63 72 Z" fill="#f5b000" stroke="#000000" stroke-width="3" stroke-linejoin="round"/>
-                                <path d="M46 46 L68 46 L68 54 L76 92 C77 95, 74 97, 71 97 L43 97 C40 97, 37 95, 38 92 L46 54 Z" fill="#f5b000" stroke="#000000" stroke-width="3.5" stroke-linejoin="round"/>
-                            </svg>
-                        </div>
-                        <div class="leading-tight min-w-0">
-                            <h1 id="header-cafe-name" class="font-black text-sm sm:text-base tracking-wide text-[#f5b000] truncate md:hidden">KANAKA</h1>
-                            <div class="flex items-center flex-wrap gap-1.5 text-[11px] text-slate-500 dark:text-slate-400">
-                                <span id="header-user-name" class="font-bold text-amber-600 dark:text-amber-400">-</span>
-                                <span>•</span>
-                                <span id="header-shift-badge" class="px-1.5 py-0.5 rounded bg-red-500/15 text-red-600 dark:text-red-400 font-bold">وردية غير مفتوحة</span>
-                                <span id="cloud-status-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold">
-                                    <span id="cloud-status-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
-                                    <span id="cloud-status-text">جاري الاتصال...</span>
-                                </span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="flex items-center gap-1.5 shrink-0">
-                        <button onclick="manualSyncNow(true)" title="مزامنة الآن" class="px-2.5 h-9 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/25 text-xs font-bold flex items-center gap-1.5 transition">
-                            <i id="sync-btn-icon" class="fa-solid fa-cloud-arrow-up"></i>
-                            <span class="hidden sm:inline">مزامنة</span>
-                        </button>
-                        <button onclick="toggleDarkMode()" title="الوضع الليلي/النهاري" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center transition">
-                            <i id="theme-icon" class="fa-solid fa-sun text-amber-400"></i>
-                        </button>
-                        <button onclick="openShiftModal()" class="md:hidden w-9 h-9 rounded-xl bg-amber-600 text-white flex items-center justify-center transition">
-                            <i class="fa-solid fa-clock"></i>
-                        </button>
-                        <button onclick="logout()" class="md:hidden w-9 h-9 rounded-xl bg-red-500/15 text-red-500 flex items-center justify-center transition">
-                            <i class="fa-solid fa-right-from-bracket"></i>
-                        </button>
-                    </div>
-                </div>
-            </header>
-
-            <!-- MAIN CONTENT -->
-            <main class="flex-1 p-3 sm:p-4 max-w-[1600px] w-full mx-auto">
-
-                <!-- ========== TAB 1: POS (CASHIER) ========== -->
-                <section id="tab-pos" class="tab-content grid grid-cols-1 lg:grid-cols-12 gap-4">
-                    <div class="lg:col-span-8 flex flex-col gap-3">
-                        <!-- Dynamic Tables Bar -->
-                        <div class="bg-white dark:bg-slate-900 rounded-2xl p-3 border border-slate-200 dark:border-slate-800 flex items-center gap-1.5 overflow-x-auto" id="pos-tables-bar"></div>
-
-                        <!-- Dynamic Category Filters -->
-                        <div id="pos-categories" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
-
-                        <!-- Products Grid -->
-                        <div id="pos-products" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5"></div>
-                    </div>
-
-                    <!-- Live Cart & Checkout -->
-                    <div class="lg:col-span-4">
-                        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 flex flex-col lg:sticky lg:top-[76px] shadow-sm">
-                            <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3 mb-3">
-                                <div>
-                                    <h2 class="font-extrabold text-base flex items-center gap-2">
-                                        <i class="fa-solid fa-receipt text-amber-500"></i> الفاتورة الحالية
-                                    </h2>
-                                    <span id="cart-table-label" class="text-xs text-amber-600 dark:text-amber-400 font-bold">تيك أواي</span>
-                                </div>
-                                <button onclick="clearCart()" class="text-xs text-red-500 hover:bg-red-500/10 px-2.5 py-1 rounded-lg font-bold transition">
-                                    <i class="fa-solid fa-trash"></i> تفريغ
-                                </button>
-                            </div>
-
-                            <div id="cart-items" class="min-h-[140px] max-h-[300px] overflow-y-auto space-y-2 mb-3"></div>
-
-                            <div class="border-t border-slate-200 dark:border-slate-800 pt-3 space-y-2 text-sm">
-                                <div class="flex justify-between text-slate-500 dark:text-slate-400">
-                                    <span>المجموع الفرعي</span>
-                                    <span id="cart-subtotal" class="font-bold">0 ج.م</span>
-                                </div>
-                                <div class="flex justify-between items-center text-slate-500 dark:text-slate-400">
-                                    <span id="cart-tax-label">الخدمة/الضريبة (0%)</span>
-                                    <span id="cart-tax" class="font-bold">0 ج.م</span>
-                                </div>
-                                <div class="flex justify-between items-center">
-                                    <span class="text-slate-500 dark:text-slate-400">خصم (ج.م)</span>
-                                    <input type="number" id="cart-discount" value="0" min="0" oninput="renderCart()" class="w-20 text-center bg-slate-100 dark:bg-slate-800 rounded-lg py-1 px-2 text-xs font-bold border border-slate-300 dark:border-slate-700 outline-none">
-                                </div>
-                                <div class="flex justify-between text-lg font-extrabold text-amber-600 dark:text-amber-400 pt-1 border-t border-dashed border-slate-300 dark:border-slate-700">
-                                    <span>الإجمالي</span>
-                                    <span id="cart-total">0 ج.م</span>
-                                </div>
-                            </div>
-
-                            <div class="mt-3">
-                                <label class="text-xs font-bold text-slate-500 block mb-1.5">طريقة الدفع</label>
-                                <div id="payment-methods-container" class="grid grid-cols-2 gap-1.5"></div>
-                            </div>
-
-                            <button onclick="completeOrder()" class="mt-4 w-full py-3 rounded-xl bg-gradient-to-l from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 active:scale-[0.98] text-white font-extrabold text-sm shadow-lg shadow-amber-600/25 flex items-center justify-center gap-2 transition">
-                                <i class="fa-solid fa-print"></i> إتمام البيع وطباعة الفاتورة
-                            </button>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- ========== TAB 2: INVENTORY (المونة) ========== -->
-                <section id="tab-inventory" class="tab-content hidden space-y-4">
-                    <div class="flex flex-wrap items-center justify-between gap-2 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
-                        <div>
-                            <h2 class="text-lg font-extrabold flex items-center gap-2">
-                                <i class="fa-solid fa-boxes-stacked text-amber-500"></i> مخزن الكافيه (المونة)
-                            </h2>
-                            <p class="text-xs text-slate-500">تتبع الكميات المتوفرة وسجل سحب الكاشير بالاسم والوقت والوردية</p>
-                        </div>
-                        <button onclick="openStockModal('add_new')" class="partner-only px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5">
-                            <i class="fa-solid fa-plus"></i> إضافة خامة جديدة
-                        </button>
-                    </div>
-
-                    <div id="inventory-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
-
-                    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4">
-                        <h3 class="font-extrabold text-sm mb-3 flex items-center gap-2">
-                            <i class="fa-solid fa-clock-rotate-left text-amber-500"></i> سجل حركات المخزن
-                        </h3>
-                        <div class="overflow-x-auto">
-                            <table class="w-full text-xs text-right">
-                                <thead class="bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
-                                    <tr>
-                                        <th class="p-2.5 rounded-r-lg">التاريخ والوقت</th>
-                                        <th class="p-2.5">الخامة</th>
-                                        <th class="p-2.5">العملية</th>
-                                        <th class="p-2.5">الكمية</th>
-                                        <th class="p-2.5">المستخدم</th>
-                                        <th class="p-2.5 rounded-l-lg">الوردية</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="inventory-log-body" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
-                            </table>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- ========== TAB 3: EXPENSES (المصاريف) ========== -->
-                <section id="tab-expenses" class="tab-content hidden space-y-4">
-                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-                        <div class="lg:col-span-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 h-fit">
-                            <h2 class="font-extrabold text-base mb-3 flex items-center gap-2">
-                                <i class="fa-solid fa-money-bill-wave text-red-500"></i> تسجيل مصروف جديد
-                            </h2>
-                            <form onsubmit="handleAddExpense(event)" class="space-y-3">
-                                <div>
-                                    <label class="text-xs font-bold text-slate-500 block mb-1">مصدر المصروف</label>
-                                    <select id="exp-source" class="w-full bg-slate-100 dark:bg-slate-800 rounded-xl p-2.5 text-sm border border-slate-300 dark:border-slate-700 outline-none">
-                                        <option value="drawer">من درج الكاشير (يُخصم من الوردية)</option>
-                                        <option value="safe" class="partner-only">من خزنة الكافيه</option>
-                                        <option value="partner_pocket" class="partner-only">من جيب الشريك الشخصي</option>
-                                    </select>
-                                </div>
-                                <div>
-                                    <label class="text-xs font-bold text-slate-500 block mb-1">بند المصروف</label>
-                                    <select id="exp-category" class="w-full bg-slate-100 dark:bg-slate-800 rounded-xl p-2.5 text-sm border border-slate-300 dark:border-slate-700 outline-none">
-                                        <option>شراء خامات (مونة)</option>
-                                        <option>ثلج / لبن سريع</option>
-                                        <option>كهرباء / مياه / غاز</option>
-                                        <option>إيجار</option>
-                                        <option>رواتب وسلف</option>
-                                        <option>صيانة ومعدات</option>
-                                        <option>نثريات أخرى</option>
-                                    </select>
-                                </div>
-                                <div>
-                                    <label class="text-xs font-bold text-slate-500 block mb-1">المبلغ (ج.م)</label>
-                                    <input type="number" id="exp-amount" required min="1" step="0.5" placeholder="0" class="w-full bg-slate-100 dark:bg-slate-800 rounded-xl p-2.5 text-sm border border-slate-300 dark:border-slate-700 outline-none">
-                                </div>
-                                <div>
-                                    <label class="text-xs font-bold text-slate-500 block mb-1">ملاحظة / تفاصيل</label>
-                                    <input type="text" id="exp-note" required placeholder="تفاصيل المصروف..." class="w-full bg-slate-100 dark:bg-slate-800 rounded-xl p-2.5 text-sm border border-slate-300 dark:border-slate-700 outline-none">
-                                </div>
-                                <button type="submit" class="w-full py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-sm transition">
-                                    <i class="fa-solid fa-plus ml-1"></i> تسجيل المصروف
-                                </button>
-                            </form>
-                        </div>
-
-                        <div class="lg:col-span-8 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4">
-                            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                                <h3 class="font-extrabold text-sm">سجل المصاريف المسجلة</h3>
-                                <span id="expenses-total-badge" class="px-3 py-1 rounded-full bg-red-500/15 text-red-600 dark:text-red-400 text-xs font-extrabold">الإجمالي: 0 ج.م</span>
-                            </div>
-                            <div class="overflow-x-auto">
-                                <table class="w-full text-xs text-right">
-                                    <thead class="bg-slate-100 dark:bg-slate-800">
-                                        <tr>
-                                            <th class="p-2.5 rounded-r-lg">الوقت</th>
-                                            <th class="p-2.5">البند والملاحظة</th>
-                                            <th class="p-2.5">المصدر</th>
-                                            <th class="p-2.5">المبلغ</th>
-                                            <th class="p-2.5 rounded-l-lg">بواسطة</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="expenses-table-body" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- ========== TAB 4: PARTNER REPORTS (PARTNERS ONLY) ========== -->
-                <section id="tab-reports" class="tab-content hidden space-y-4">
-                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-                        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
-                            <div class="text-xs text-slate-500 mb-1">إجمالي المبيعات</div>
-                            <div id="kpi-sales" class="text-xl font-extrabold text-emerald-600 dark:text-emerald-400">0 ج.م</div>
-                        </div>
-                        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
-                            <div class="text-xs text-slate-500 mb-1">إجمالي المصاريف</div>
-                            <div id="kpi-expenses" class="text-xl font-extrabold text-red-600 dark:text-red-400">0 ج.م</div>
-                        </div>
-                        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
-                            <div class="text-xs text-slate-500 mb-1">صافي الربح الفعلي</div>
-                            <div id="kpi-profit" class="text-xl font-extrabold text-amber-600 dark:text-amber-400">0 ج.م</div>
-                        </div>
-                        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
-                            <div class="text-xs text-slate-500 mb-1">مبيعات الكاش / الإلكتروني</div>
-                            <div id="kpi-split" class="text-xs sm:text-sm font-extrabold text-blue-600 dark:text-blue-400">0 / 0 ج.م</div>
-                        </div>
-                    </div>
-
-                    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4">
-                        <div class="flex items-center justify-between mb-3">
-                            <h3 class="font-extrabold text-sm flex items-center gap-2">
-                                <i class="fa-solid fa-file-invoice-dollar text-amber-500"></i> تقارير تقفيل الورديات (Z-Reports)
-                            </h3>
-                            <button onclick="exportOrdersCSV()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">
-                                <i class="fa-solid fa-file-csv ml-1"></i> تصدير Excel/CSV
-                            </button>
-                        </div>
-                        <div class="overflow-x-auto">
-                            <table class="w-full text-xs text-right">
-                                <thead class="bg-slate-100 dark:bg-slate-800">
-                                    <tr>
-                                        <th class="p-2.5 rounded-r-lg">الوردية</th>
-                                        <th class="p-2.5">الكاشير</th>
-                                        <th class="p-2.5">العهدة</th>
-                                        <th class="p-2.5">مبيعات الكاش</th>
-                                        <th class="p-2.5">مصاريف الدرج</th>
-                                        <th class="p-2.5">المطلوب</th>
-                                        <th class="p-2.5">الفعلي</th>
-                                        <th class="p-2.5 rounded-l-lg">العجز / الزيادة</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="shifts-history-body" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
-                            </table>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- ========== TAB 5: AUDIT LOG (PARTNERS ONLY) ========== -->
-                <section id="tab-audit" class="tab-content hidden space-y-4">
-                    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4">
-                        <h2 class="font-extrabold text-base mb-3 flex items-center gap-2">
-                            <i class="fa-solid fa-shield-halved text-purple-500"></i> سجل الرقابة غير القابل للمسح (Audit Log)
-                        </h2>
-                        <div id="audit-log-list" class="space-y-1.5 max-h-[65vh] overflow-y-auto text-xs"></div>
-                    </div>
-                </section>
-
-                <!-- ========== TAB 6: FULL DYNAMIC SETTINGS & PARTNER CONTROL ========== -->
-                <section id="tab-settings" class="tab-content hidden max-w-4xl mx-auto space-y-5 pb-10">
-                    <!-- 1. Menu & Pricing Manager -->
-                    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
-                        <div class="px-4 py-3 bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 font-extrabold text-sm flex flex-wrap items-center justify-between gap-2">
-                            <span><i class="fa-solid fa-utensils text-amber-500 ml-1"></i> إدارة المنيو والأصناف والأسعار</span>
-                            <div class="flex gap-2">
-                                <button onclick="openAddCategoryModal()" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold">+ فئة جديدة</button>
-                                <button onclick="openProductModal()" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold">+ صنف جديد</button>
-                            </div>
-                        </div>
-                        <div class="p-4">
-                            <div id="settings-categories-pills" class="flex flex-wrap gap-1.5 mb-3"></div>
-                            <div id="settings-products-list" class="space-y-2 max-h-72 overflow-y-auto"></div>
-                        </div>
-                    </div>
-
-                    <!-- 2. Tables Manager -->
-                    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
-                        <div class="px-4 py-3 bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 font-extrabold text-sm flex items-center justify-between">
-                            <span><i class="fa-solid fa-chair text-cyan-500 ml-1"></i> إدارة الطاولات</span>
-                            <button onclick="openTableModal()" class="px-3 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold">+ إضافة طاولة</button>
-                        </div>
-                        <div id="settings-tables-list" class="p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
-                    </div>
-
-                    <!-- 3. Accounts Manager (Paskales, Ramez, Kiro + 3 Cashiers) -->
-                    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
-                        <div class="px-4 py-3 bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 font-extrabold text-sm flex items-center gap-2">
-                            <i class="fa-solid fa-users-gear text-blue-500"></i> إدارة حسابات الشركاء والكاشير والبصمة
-                        </div>
-                        <div id="settings-users-list" class="p-4 space-y-2.5"></div>
-                    </div>
-
-                    <!-- 4. Identity & Printer -->
-                    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
-                        <div class="px-4 py-3 bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 font-extrabold text-sm flex items-center gap-2">
-                            <i class="fa-solid fa-store text-amber-500"></i> هوية الكافيه والطباعة الحرارية
-                        </div>
-                        <div class="p-4 space-y-3">
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                <div>
-                                    <label class="text-xs text-slate-500 block mb-1">اسم الكافيه</label>
-                                    <input id="set-cafe-name" type="text" class="w-full bg-slate-100 dark:bg-slate-800 rounded-xl p-2.5 text-sm border border-slate-300 dark:border-slate-700 outline-none">
-                                </div>
-                                <div>
-                                    <label class="text-xs text-slate-500 block mb-1">رقم التليفون</label>
-                                    <input id="set-cafe-phone" type="text" class="w-full bg-slate-100 dark:bg-slate-800 rounded-xl p-2.5 text-sm border border-slate-300 dark:border-slate-700 outline-none">
-                                </div>
-                            </div>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                <div>
-                                    <label class="text-xs text-slate-500 block mb-1">العنوان</label>
-                                    <input id="set-cafe-address" type="text" class="w-full bg-slate-100 dark:bg-slate-800 rounded-xl p-2.5 text-sm border border-slate-300 dark:border-slate-700 outline-none">
-                                </div>
-                                <div>
-                                    <label class="text-xs text-slate-500 block mb-1">مقاس الورق الحراري</label>
-                                    <select id="set-paper-size" class="w-full bg-slate-100 dark:bg-slate-800 rounded-xl p-2.5 text-sm border border-slate-300 dark:border-slate-700 outline-none">
-                                        <option value="80">80mm (قياسي)</option>
-                                        <option value="58">58mm (صغير)</option>
-                                    </select>
-                                </div>
-                            </div>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                <div>
-                                    <label class="text-xs text-slate-500 block mb-1">نسبة الخدمة / الضريبة (%)</label>
-                                    <input id="set-tax-rate" type="number" min="0" max="50" class="w-full bg-slate-100 dark:bg-slate-800 rounded-xl p-2.5 text-sm border border-slate-300 dark:border-slate-700 outline-none">
-                                </div>
-                                <div>
-                                    <label class="text-xs text-slate-500 block mb-1">رسالة الترحيب أسفل الفاتورة</label>
-                                    <input id="set-receipt-footer" type="text" class="w-full bg-slate-100 dark:bg-slate-800 rounded-xl p-2.5 text-sm border border-slate-300 dark:border-slate-700 outline-none">
-                                </div>
-                            </div>
-                            <button onclick="saveIdentitySettings()" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold">حفظ إعدادات الكافيه</button>
-                        </div>
-                    </div>
-
-                    <!-- 5. Permissions Toggles -->
-                    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
-                        <div class="px-4 py-3 bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 font-extrabold text-sm flex items-center gap-2">
-                            <i class="fa-solid fa-toggle-on text-emerald-500"></i> صلاحيات الكاشير والأمان
-                        </div>
-                        <div class="divide-y divide-slate-200 dark:divide-slate-800">
-                            <div class="flex items-center justify-between p-4">
-                                <div>
-                                    <div class="text-sm font-bold">الجرد الأعمى عند تقفيل الوردية</div>
-                                    <div class="text-xs text-slate-500">إخفاء المبلغ المطلوب في الدرج عن الكاشير</div>
-                                </div>
-                                <div class="relative inline-block w-11 h-6 select-none">
-                                    <input type="checkbox" id="tog-blind-close" onchange="updateToggle('blindClose', this.checked)" class="toggle-checkbox absolute block w-5 h-5 top-0.5 rounded-full bg-white shadow appearance-none cursor-pointer"/>
-                                    <label for="tog-blind-close" class="toggle-label block overflow-hidden h-6 rounded-full bg-slate-400 dark:bg-slate-600 cursor-pointer"></label>
-                                </div>
-                            </div>
-                            <div class="flex items-center justify-between p-4">
-                                <div>
-                                    <div class="text-sm font-bold">السماح للكاشير بتسجيل مصروف من الدرج</div>
-                                    <div class="text-xs text-slate-500">يُخصم تلقائياً من صافي الوردية</div>
-                                </div>
-                                <div class="relative inline-block w-11 h-6 select-none">
-                                    <input type="checkbox" id="tog-allow-expense" onchange="updateToggle('allowCashierExpense', this.checked)" class="toggle-checkbox absolute block w-5 h-5 top-0.5 rounded-full bg-white shadow appearance-none cursor-pointer"/>
-                                    <label for="tog-allow-expense" class="toggle-label block overflow-hidden h-6 rounded-full bg-slate-400 dark:bg-slate-600 cursor-pointer"></label>
-                                </div>
-                            </div>
-                            <div class="flex items-center justify-between p-4">
-                                <div>
-                                    <div class="text-sm font-bold">السماح للكاشير بالسحب من المونة</div>
-                                    <div class="text-xs text-slate-500">تُسجل باسمه والوقت ورقم الوردية</div>
-                                </div>
-                                <div class="relative inline-block w-11 h-6 select-none">
-                                    <input type="checkbox" id="tog-allow-stock" onchange="updateToggle('allowCashierStock', this.checked)" class="toggle-checkbox absolute block w-5 h-5 top-0.5 rounded-full bg-white shadow appearance-none cursor-pointer"/>
-                                    <label for="tog-allow-stock" class="toggle-label block overflow-hidden h-6 rounded-full bg-slate-400 dark:bg-slate-600 cursor-pointer"></label>
-                                </div>
-                            </div>
-                            <div class="flex items-center justify-between p-4">
-                                <div>
-                                    <div class="text-sm font-bold">الطباعة التلقائية عند إتمام البيع</div>
-                                    <div class="text-xs text-slate-500">فتح نافذة الطباعة الحرارية تلقائياً</div>
-                                </div>
-                                <div class="relative inline-block w-11 h-6 select-none">
-                                    <input type="checkbox" id="tog-auto-print" onchange="updateToggle('autoPrint', this.checked)" class="toggle-checkbox absolute block w-5 h-5 top-0.5 rounded-full bg-white shadow appearance-none cursor-pointer"/>
-                                    <label for="tog-auto-print" class="toggle-label block overflow-hidden h-6 rounded-full bg-slate-400 dark:bg-slate-600 cursor-pointer"></label>
-                                </div>
-                            </div>
-                            <div class="flex items-center justify-between p-4">
-                                <div>
-                                    <div class="text-sm font-bold">حجم الخط</div>
-                                    <div class="text-xs text-slate-500">تعديل حجم العرض للويندوز أو الموبايل</div>
-                                </div>
-                                <select id="set-font-size" onchange="updateFontSize(this.value)" class="bg-slate-100 dark:bg-slate-800 rounded-xl px-3 py-1.5 text-xs font-bold border border-slate-300 dark:border-slate-700 outline-none">
-                                    <option value="sm">صغير</option>
-                                    <option value="md">متوسط</option>
-                                    <option value="lg">كبير</option>
-                                </select>
-                            </div>
-                            <div class="flex items-center justify-between p-4">
-                                <div>
-                                    <div class="text-sm font-bold">القفل التلقائي عند عدم النشاط</div>
-                                    <div class="text-xs text-slate-500">العودة لشاشة الدخول تلقائياً</div>
-                                </div>
-                                <select id="set-auto-lock" onchange="updateAutoLock(this.value)" class="bg-slate-100 dark:bg-slate-800 rounded-xl px-3 py-1.5 text-xs font-bold border border-slate-300 dark:border-slate-700 outline-none">
-                                    <option value="0">إيقاف</option>
-                                    <option value="1">دقيقة واحدة</option>
-                                    <option value="3">3 دقائق</option>
-                                    <option value="5">5 دقائق</option>
-                                    <option value="10">10 دقائق</option>
-                                </select>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- 6. Shifts Configuration -->
-                    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
-                        <div class="px-4 py-3 bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 font-extrabold text-sm flex items-center gap-2">
-                            <i class="fa-solid fa-clock text-cyan-500"></i> مسميات ومواعيد الـ 3 ورديات
-                        </div>
-                        <div class="p-4 space-y-2">
-                            <input id="set-shift-0" class="w-full bg-slate-100 dark:bg-slate-800 rounded-xl p-2.5 text-sm border border-slate-300 dark:border-slate-700 outline-none">
-                            <input id="set-shift-1" class="w-full bg-slate-100 dark:bg-slate-800 rounded-xl p-2.5 text-sm border border-slate-300 dark:border-slate-700 outline-none">
-                            <input id="set-shift-2" class="w-full bg-slate-100 dark:bg-slate-800 rounded-xl p-2.5 text-sm border border-slate-300 dark:border-slate-700 outline-none">
-                            <button onclick="saveShiftNames()" class="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold">حفظ مواعيد الورديات</button>
-                        </div>
-                    </div>
-
-                    <!-- 7. Cloud Sync Settings -->
-                    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
-                        <div class="px-4 py-3 bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 font-extrabold text-sm flex items-center justify-between">
-                            <span><i class="fa-solid fa-cloud text-emerald-500 ml-1"></i> الربط السحابي (Firebase RTDB)</span>
-                            <span id="settings-cloud-pill" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-500">جاهز</span>
-                        </div>
-                        <div class="p-4 space-y-3">
-                            <div>
-                                <label class="text-xs text-slate-500 block mb-1">رابط قاعدة البيانات</label>
-                                <input id="set-firebase-url" type="url" dir="ltr" class="w-full bg-slate-100 dark:bg-slate-800 rounded-xl p-2.5 text-xs font-mono border border-slate-300 dark:border-slate-700 outline-none">
-                            </div>
-                            <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
-                                <span id="cloud-last-sync">آخر مزامنة: لم تتم بعد</span>
-                                <div class="flex gap-2">
-                                    <button onclick="saveCloudSettings()" class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold">حفظ الرابط</button>
-                                    <button onclick="manualSyncNow(true)" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">مزامنة الآن</button>
-                                </div>
-                            </div>
-                            <div id="cloud-error-hint" class="hidden text-[11px] text-red-500 bg-red-500/10 border border-red-500/30 rounded-xl p-2.5"></div>
-                        </div>
-                    </div>
-
-                    <!-- 8. Backup & Export -->
-                    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
-                        <div class="px-4 py-3 bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 font-extrabold text-sm flex items-center gap-2">
-                            <i class="fa-solid fa-database text-purple-500"></i> النسخ الاحتياطي والبيانات
-                        </div>
-                        <div class="p-4 flex flex-wrap gap-2">
-                            <button onclick="exportBackup()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold">
-                                <i class="fa-solid fa-download ml-1"></i> تصدير نسخة (JSON)
-                            </button>
-                            <label class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer">
-                                <i class="fa-solid fa-upload ml-1"></i> استعادة نسخة
-                                <input type="file" accept=".json" onchange="restoreBackup(event)" class="hidden">
-                            </label>
-                            <button onclick="exportOrdersCSV()" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold">
-                                <i class="fa-solid fa-file-excel ml-1"></i> تصدير CSV
-                            </button>
-                        </div>
-                    </div>
-                </section>
-            </main>
+        <div class="card">
+          <h3>الفاتورة الحالية</h3>
+          <input id="tableNo" placeholder="رقم الطاولة (مثال: 1 أو تيك أواي)" />
+          <table>
+            <thead><tr><th>الصنف</th><th>الكمية</th><th>السعر</th><th></th></tr></thead>
+            <tbody id="cartBody"></tbody>
+          </table>
+          <p style="font-size:18px;font-weight:800">الإجمالي: <span id="cartTotal">0</span> ج.م</p>
+          <button class="btn primary" style="width:100%" id="btnCheckout">تأكيد وطباعة الفاتورة</button>
+          <hr style="border-color:#2d2d35;margin:16px 0" />
+          <h4>مصروف درج / سحب مونة</h4>
+          <input id="expNote" placeholder="البيان (مثال: سكر، بن، كهرباء)" />
+          <input id="expAmount" type="number" placeholder="المبلغ" />
+          <button class="btn" style="width:100%" id="btnAddExpense">تسجيل مصروف</button>
         </div>
+      </section>
 
-        <!-- MOBILE BOTTOM NAVIGATION -->
-        <nav class="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-t border-slate-200 dark:border-slate-800 px-1 py-1.5 flex items-center justify-around">
-            <button onclick="switchTab('pos')" data-tab="pos" class="mob-nav-tab flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-amber-600 dark:text-amber-400">
-                <i class="fa-solid fa-cash-register text-base"></i>
-                <span class="text-[10px] font-bold">الكاشير</span>
-            </button>
-            <button onclick="switchTab('inventory')" data-tab="inventory" class="mob-nav-tab flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-slate-500 dark:text-slate-400">
-                <i class="fa-solid fa-boxes-stacked text-base"></i>
-                <span class="text-[10px] font-bold">المونة</span>
-            </button>
-            <button onclick="switchTab('expenses')" data-tab="expenses" class="mob-nav-tab flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-slate-500 dark:text-slate-400">
-                <i class="fa-solid fa-wallet text-base"></i>
-                <span class="text-[10px] font-bold">المصاريف</span>
-            </button>
-            <button onclick="switchTab('reports')" data-tab="reports" class="partner-only mob-nav-tab flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-slate-500 dark:text-slate-400">
-                <i class="fa-solid fa-chart-pie text-base"></i>
-                <span class="text-[10px] font-bold">التقارير</span>
-            </button>
-            <button onclick="switchTab('settings')" data-tab="settings" class="partner-only mob-nav-tab flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-slate-500 dark:text-slate-400">
-                <i class="fa-solid fa-sliders text-base"></i>
-                <span class="text-[10px] font-bold">الإدارة</span>
-            </button>
-        </nav>
-    </div>
+      <section id="tab-menu" class="card hidden rbac-partner">
+        <h3>إدارة المنيو</h3>
+        <input id="newItemName" placeholder="اسم الصنف" />
+        <input id="newItemPrice" type="number" placeholder="السعر بالجنيه" />
+        <button class="btn primary" id="btnAddItem">إضافة صنف</button>
+      </section>
 
-    <script>
-        /* ==================== CONSTANTS & SHA-256 HASHING ==================== */
-        const STORAGE_KEY = 'kanaka_cafe_pos_v1';
-        const DEFAULT_RTDB_URL = 'https://ramy-raafat-cafe-default-rtdb.firebaseio.com';
+      <section id="tab-reports" class="card hidden rbac-partner">
+        <h3>ملخص المبيعات والمصروفات</h3>
+        <p>إجمالي المبيعات: <strong id="repSales">0</strong> ج.م</p>
+        <p>إجمالي المصروفات: <strong id="repExpenses">0</strong> ج.م</p>
+        <p>الصافي: <strong id="repNet">0</strong> ج.م</p>
+      </section>
 
-        /**
-         * Hash a plaintext PIN string with SHA-256 using Web Crypto API.
-         * PINs are never stored or synced in plaintext.
-         */
-        async function hashPinSHA256(pin) {
-            const data = new TextEncoder().encode(String(pin));
-            const hashBuffer = await crypto.subtle.digest('SHA-256', data);
-            return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
-        }
+      <section id="tab-audit" class="card hidden rbac-partner">
+        <h3>سجل الرقابة</h3>
+        <table>
+          <thead><tr><th>الوقت</th><th>المستخدم</th><th>الحركة</th></tr></thead>
+          <tbody id="auditBody"></tbody>
+        </table>
+      </section>
+    </main>
+  </div>
 
-        // Pre-computed SHA-256 hashes for initial setup (no plaintext PINs in code)
-        const DEFAULT_STATE = {
-            updatedAt: 0,
-            settings: {
-                cafeName: 'KANAKA',
-                cafeTagline: '- قعدة بـ وش -',
-                phone: '',
-                address: '',
-                paperSize: '80',
-                taxRate: 0,
-                receiptFooter: 'KANAKA - قعدة بـ وش - شكراً لزيارتكم',
-                fontSize: 'md',
-                soundEnabled: true,
-                blindClose: true,
-                allowCashierExpense: true,
-                allowCashierStock: true,
-                autoPrint: true,
-                autoLockMinutes: 3,
-                firebaseUrl: DEFAULT_RTDB_URL,
-                paymentMethods: ['كاش', 'فودافون كاش', 'إنستا باي', 'فيزا'],
-                shiftNames: ['صباحية (8ص - 4م)', 'مسائية (4م - 12ص)', 'ليلية (12ص - 8ص)']
-            },
-            // 3 Shifts Cashiers + 3 Partners (Baskales, Ramez, Kiro) with SHA-256 hashed PINs
-            users: [
-                { id: 'c1', name: 'وردية صباحي', role: 'cashier', pinHash: 'edee29f882543b956620b26d0ee0e7e950399b1c4222f5de05e06425b4c995e9', active: true, biometricEnabled: true },
-                { id: 'c2', name: 'وردية مسائي', role: 'cashier', pinHash: '91e9240f415223982edc345532630710e94a7f52cd5f489b4139f71036091c59', active: true, biometricEnabled: true },
-                { id: 'c3', name: 'وردية ليلية', role: 'cashier', pinHash: '2926a2731f4b312c08982cacf8061eb14bf65c1a87cc5d70e864e079c6220731', active: true, biometricEnabled: false },
-                { id: 'p1', name: 'Baskales', role: 'partner', pinHash: '0ffe1abd1a08215353c233d6e009613e95eec4253832a761af28ff37ac5a150c', active: true, biometricEnabled: true },
-                { id: 'p2', name: 'Ramez', role: 'partner', pinHash: 'c1f330d0aff31c1c87403f1e4347bcc21aff7c179908723535f2b31723702525', active: true, biometricEnabled: true },
-                { id: 'p3', name: 'Kiro', role: 'partner', pinHash: '888df25ae35772424a560c7152a1de794440e0ea5cfee62828333a456a506e05', active: true, biometricEnabled: false },
-            ],
-            categories: ['ساخن', 'بارد', 'شيشة', 'حلويات'],
-            tables: [
-                { id: 't1', name: 'طاولة 1', status: 'متاحة' },
-                { id: 't2', name: 'طاولة 2', status: 'متاحة' },
-                { id: 't3', name: 'طاولة 3', status: 'متاحة' },
-                { id: 't4', name: 'طاولة 4', status: 'متاحة' },
-                { id: 't5', name: 'طاولة 5', status: 'متاحة' }
-            ],
-            products: [
-                { id: 1, name: 'شاي كشري / فتلة', category: 'ساخن', price: 15 },
-                { id: 2, name: 'قهوة تركي سادة/مضبوط', category: 'ساخن', price: 25 },
-                { id: 3, name: 'نسكافيه بلاك / لبن', category: 'ساخن', price: 30 },
-                { id: 4, name: 'هوت شوكليت', category: 'ساخن', price: 35 },
-                { id: 5, name: 'آيس كوفي', category: 'بارد', price: 45 },
-                { id: 6, name: 'عصير مانجو فريش', category: 'بارد', price: 40 },
-                { id: 7, name: 'ليمون بالنعناع', category: 'بارد', price: 30 },
-                { id: 8, name: 'مياه معدنية', category: 'بارد', price: 10 },
-                { id: 9, name: 'شيشة معسل تفاحتين', category: 'شيشة', price: 35 },
-                { id: 10, name: 'شيشة عنب نعناع', category: 'شيشة', price: 40 },
-                { id: 11, name: 'وافل نوتيلا', category: 'حلويات', price: 55 },
-                { id: 12, name: 'مولتن كيك', category: 'حلويات', price: 60 },
-            ],
-            inventory: [
-                { id: 'i1', name: 'سكر', unit: 'كجم', qty: 12, minQty: 5 },
-                { id: 'i2', name: 'شاي ناعم', unit: 'علبة', qty: 4, minQty: 3 },
-                { id: 'i3', name: 'لبن كامل الدسم', unit: 'لتر', qty: 8, minQty: 10 },
-                { id: 'i4', name: 'معسل تفاحتين', unit: 'باكت', qty: 3, minQty: 5 },
-                { id: 'i5', name: 'فحم شيشة', unit: 'كجم', qty: 15, minQty: 5 },
-                { id: 'i6', name: 'بن تركي', unit: 'كجم', qty: 6, minQty: 2 },
-            ],
-            inventoryLogs: [],
-            expenses: [],
-            orders: [],
-            shifts: [],
-            activeShift: null,
-            auditLogs: []
-        };
+  <script>
+    const DB_URL = "https://ramy-raafat-cafe-default-rtdb.firebaseio.com/cafe_pos_state.json";
+    const STORAGE_KEY = "kanaka_pos_state_v1";
 
-        let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || JSON.parse(JSON.stringify(DEFAULT_STATE));
-        if (!state.categories) state.categories = ['ساخن', 'بارد', 'شيشة', 'حلويات'];
-        if (!state.tables) state.tables = JSON.parse(JSON.stringify(DEFAULT_STATE.tables));
+    const DEFAULT_ACCOUNTS = [
+      { id: "p1", name: "Baskales", role: "partner", pin: "1111" },
+      { id: "p2", name: "Ramez", role: "partner", pin: "5555" },
+      { id: "p3", name: "Kiro", role: "partner", pin: "9999" },
+      { id: "c1", name: "وردية صباحي", role: "cashier", pin: "2222" },
+      { id: "c2", name: "وردية مسائي", role: "cashier", pin: "6666" },
+      { id: "c3", name: "وردية ليلية", role: "cashier", pin: "8888" }
+    ];
 
-        let currentUser = null;
-        let pinBuffer = '';
-        let currentCategory = 'الكل';
-        let currentTable = 'تيك أواي';
-        let currentPayment = 'كاش';
-        let cart = [];
-        let failedPinAttempts = 0;
-        let lockoutUntil = 0;
-        let lockoutTimer = null;
-        let autoLockTimer = null;
-        let syncPollTimer = null;
-        let isSyncing = false;
+    const DEFAULT_STATE = {
+      brand: "KANAKA - قعدة بـ وش -",
+      menu: [
+        { id: 1, name: "قهوة تركي", price: 35 },
+        { id: 2, name: "شاي بالنعناع", price: 20 },
+        { id: 3, name: "لاتيه", price: 65 },
+        { id: 4, name: "عصير ليمون", price: 40 }
+      ],
+      orders: [],
+      expenses: [],
+      audit: []
+    };
 
-        /* ==================== UTILITIES ==================== */
-        function nowStr() {
-            return new Date().toLocaleString('ar-EG', { hour12: true });
-        }
+    let state = loadState();
+    let currentUser = null;
+    let cart = [];
+    let pinBuffer = "";
 
-        function isMobileDevice() {
-            return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ||
-                (window.matchMedia && window.matchMedia('(pointer: coarse)').matches && window.innerWidth <= 900);
-        }
+    function loadState() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+        return raw ? { ...DEFAULT_STATE, ...raw } : { ...DEFAULT_STATE };
+      } catch {
+        return { ...DEFAULT_STATE };
+      }
+    }
 
-        function showToast(msg, type = 'success') {
-            const c = document.getElementById('toast-container');
-            const colors = {
-                success: 'bg-emerald-600 text-white',
-                error: 'bg-red-600 text-white',
-                info: 'bg-slate-800 text-white border border-slate-700',
-                warn: 'bg-amber-600 text-white'
-            };
-            const el = document.createElement('div');
-            el.className = `${colors[type] || colors.info} px-4 py-2.5 rounded-xl shadow-xl text-xs font-bold text-center transition-all duration-300`;
-            el.innerText = msg;
-            c.appendChild(el);
-            setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 2800);
-        }
+    function saveLocal() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
 
-        function openModal(html) {
-            document.getElementById('modal-box').innerHTML = html;
-            const ov = document.getElementById('modal-overlay');
-            ov.classList.remove('hidden');
-            ov.classList.add('flex');
-        }
-        function closeModal() {
-            const ov = document.getElementById('modal-overlay');
-            ov.classList.add('hidden');
-            ov.classList.remove('flex');
-        }
-
-        function saveState(skipCloudPush = false) {
-            state.updatedAt = Date.now();
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-            if (!skipCloudPush) pushStateToCloud();
-        }
-
-        function sanitizeBrandIdentity() {
-            let changed = false;
-            if (!state.settings) state.settings = {};
-            if (!state.settings.cafeName || /رامي/.test(state.settings.cafeName)) {
-                state.settings.cafeName = 'KANAKA';
-                changed = true;
-            }
-            if (!state.settings.cafeTagline || /رامي/.test(state.settings.cafeTagline)) {
-                state.settings.cafeTagline = '- قعدة بـ وش -';
-                changed = true;
-            }
-            if (!state.settings.receiptFooter || /رامي/.test(state.settings.receiptFooter)) {
-                state.settings.receiptFooter = 'KANAKA - قعدة بـ وش - شكراً لزيارتكم';
-                changed = true;
-            }
-            // Migrate cached/synced partner accounts to Baskales (1111), Ramez (5555), Kiro (9999)
-            // and cashier accounts to وردية صباحي (2222), وردية مسائي (6666), وردية ليلية (8888)
-            const accountTargets = [
-                { id: 'c1', name: 'وردية صباحي', role: 'cashier', pinHash: 'edee29f882543b956620b26d0ee0e7e950399b1c4222f5de05e06425b4c995e9', bioDefault: true },
-                { id: 'c2', name: 'وردية مسائي', role: 'cashier', pinHash: '91e9240f415223982edc345532630710e94a7f52cd5f489b4139f71036091c59', bioDefault: true },
-                { id: 'c3', name: 'وردية ليلية', role: 'cashier', pinHash: '2926a2731f4b312c08982cacf8061eb14bf65c1a87cc5d70e864e079c6220731', bioDefault: false },
-                { id: 'p1', name: 'Baskales', role: 'partner', pinHash: '0ffe1abd1a08215353c233d6e009613e95eec4253832a761af28ff37ac5a150c', bioDefault: true },
-                { id: 'p2', name: 'Ramez', role: 'partner', pinHash: 'c1f330d0aff31c1c87403f1e4347bcc21aff7c179908723535f2b31723702525', bioDefault: true },
-                { id: 'p3', name: 'Kiro', role: 'partner', pinHash: '888df25ae35772424a560c7152a1de794440e0ea5cfee62828333a456a506e05', bioDefault: false }
-            ];
-            if (!Array.isArray(state.users)) {
-                state.users = JSON.parse(JSON.stringify(DEFAULT_STATE.users));
-                changed = true;
-            } else {
-                accountTargets.forEach(t => {
-                    const u = state.users.find(x => x.id === t.id);
-                    if (u) {
-                        const isLegacyCashier = /^كاشير\s*[123]$/.test(u.name || '');
-                        if (u.name !== t.name || u.role !== t.role || u.pinHash !== t.pinHash || isLegacyCashier) {
-                            u.name = t.name;
-                            u.role = t.role;
-                            u.pinHash = t.pinHash;
-                            changed = true;
-                        }
-                    } else {
-                        state.users.push({ id: t.id, name: t.name, role: t.role, pinHash: t.pinHash, active: true, biometricEnabled: t.bioDefault });
-                        changed = true;
-                    }
-                });
-            }
-            return changed;
-        }
-
-        /* ==================== FIREBASE RTDB SYNC ENGINE ==================== */
-        function getRtdbBaseUrl() {
-            const raw = (state.settings && state.settings.firebaseUrl) ? state.settings.firebaseUrl.trim() : DEFAULT_RTDB_URL;
-            return raw.replace(/\/+$/, '');
-        }
-
-        function setCloudStatus(mode, text, errorMsg = '') {
-            const dot = document.getElementById('cloud-status-dot');
-            const label = document.getElementById('cloud-status-text');
-            const pill = document.getElementById('settings-cloud-pill');
-            const hint = document.getElementById('cloud-error-hint');
-            const icon = document.getElementById('sync-btn-icon');
-
-            const styles = {
-                online: { dot: 'bg-emerald-500', pill: 'bg-emerald-500/15 text-emerald-500' },
-                syncing: { dot: 'bg-amber-500 animate-pulse', pill: 'bg-amber-500/15 text-amber-500' },
-                offline: { dot: 'bg-red-500', pill: 'bg-red-500/15 text-red-500' }
-            };
-            const s = styles[mode] || styles.offline;
-
-            if (dot) dot.className = `w-2 h-2 rounded-full ${s.dot}`;
-            if (label) label.innerText = text;
-            if (pill) {
-                pill.className = `px-2 py-0.5 rounded-full text-[10px] font-bold ${s.pill}`;
-                pill.innerText = text;
-            }
-            if (icon) {
-                icon.className = mode === 'syncing' ? 'fa-solid fa-rotate fa-spin' : (mode === 'online' ? 'fa-solid fa-cloud-check' : 'fa-solid fa-cloud-arrow-up');
-            }
-            if (hint) {
-                if (errorMsg) { hint.innerText = errorMsg; hint.classList.remove('hidden'); }
-                else hint.classList.add('hidden');
-            }
-        }
-
-        async function pushStateToCloud() {
-            const baseUrl = getRtdbBaseUrl();
-            if (!baseUrl || isSyncing) return;
-            isSyncing = true;
-            setCloudStatus('syncing', 'جاري المزامنة...');
-            try {
-                const res = await fetch(`${baseUrl}/cafe_data.json`, {
-                    method: 'PUT',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(state)
-                });
-                if (res.status === 401 || res.status === 403) {
-                    setCloudStatus('offline', 'خطأ صلاحيات', 'تم رفض الكتابة من Firebase (401/403). يرجى مراجعة Rules في قاعدة البيانات.');
-                    return;
-                }
-                if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                const lastEl = document.getElementById('cloud-last-sync');
-                if (lastEl) lastEl.innerText = `آخر مزامنة: ${nowStr()}`;
-                setCloudStatus('online', 'متصل بالسحابة');
-            } catch {
-                setCloudStatus('offline', 'أوفلاين محلي', 'تعذر الاتصال بالسحابة حالياً — تم الحفظ محلياً.');
-            } finally {
-                isSyncing = false;
-            }
-        }
-
-        async function pullStateFromCloud(forceNotify = false) {
-            const baseUrl = getRtdbBaseUrl();
-            if (!baseUrl || isSyncing) return;
-            try {
-                const res = await fetch(`${baseUrl}/cafe_data.json`, { method: 'GET', cache: 'no-store' });
-                if (res.status === 401 || res.status === 403) {
-                    setCloudStatus('offline', 'خطأ صلاحيات', 'تم رفض القراءة من Firebase (401/403). يرجى مراجعة Rules.');
-                    return;
-                }
-                if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                const remote = await res.json();
-                if (remote && remote.settings) {
-                    if ((remote.updatedAt || 0) > (state.updatedAt || 0)) {
-                        state = remote;
-                        if (!state.settings.firebaseUrl) state.settings.firebaseUrl = DEFAULT_RTDB_URL;
-                        const brandFixed = sanitizeBrandIdentity();
-                        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-                        if (brandFixed) pushStateToCloud();
-                        applyTheme();
-                        if (currentUser) {
-                            renderPOS();
-                            renderInventory();
-                            renderExpenses();
-                            if (currentUser.role === 'partner') { renderReports(); renderAudit(); renderSettings(); }
-                        }
-                        if (forceNotify) showToast('تم تحديث البيانات من السحابة');
-                    }
-                } else if (!remote) {
-                    await pushStateToCloud();
-                }
-                const lastEl = document.getElementById('cloud-last-sync');
-                if (lastEl) lastEl.innerText = `آخر مزامنة: ${nowStr()}`;
-                setCloudStatus('online', 'متصل بالسحابة');
-            } catch {
-                setCloudStatus('offline', 'أوفلاين محلي');
-            }
-        }
-
-        async function manualSyncNow(notify = false) {
-            setCloudStatus('syncing', 'جاري المزامنة...');
-            await pushStateToCloud();
-            await pullStateFromCloud(notify);
-        }
-
-        function saveCloudSettings() {
-            const val = (document.getElementById('set-firebase-url').value || '').trim() || DEFAULT_RTDB_URL;
-            state.settings.firebaseUrl = val.replace(/\/+$/, '');
-            addAudit('تحديث رابط الربط السحابي (Firebase RTDB)');
-            saveState();
-            showToast('تم حفظ رابط قاعدة البيانات');
-            manualSyncNow(true);
-        }
-
-        function startCloudSyncPolling() {
-            if (syncPollTimer) clearInterval(syncPollTimer);
-            pullStateFromCloud(false);
-            syncPollTimer = setInterval(() => pullStateFromCloud(false), 10000);
-        }
-
-        /* ==================== THEME & FONT ==================== */
-        function applyTheme() {
-            if (state.settings.darkMode) {
-                document.documentElement.classList.add('dark');
-                document.getElementById('theme-icon').className = 'fa-solid fa-sun text-amber-400';
-            } else {
-                document.documentElement.classList.remove('dark');
-                document.getElementById('theme-icon').className = 'fa-solid fa-moon text-slate-600';
-            }
-            document.body.classList.remove('font-sm', 'font-md', 'font-lg');
-            document.body.classList.add(`font-${state.settings.fontSize || 'md'}`);
-            document.body.classList.toggle('receipt-58', state.settings.paperSize === '58');
-            sanitizeBrandIdentity();
-            document.title = 'KANAKA - قعدة بـ وش - | نظام الكاشير والإدارة';
-            document.getElementById('login-cafe-name').innerText = state.settings.cafeName;
-            document.getElementById('header-cafe-name').innerText = state.settings.cafeName;
-            document.getElementById('sidebar-cafe-name').innerText = state.settings.cafeName;
-        }
-        function toggleDarkMode() {
-            state.settings.darkMode = !state.settings.darkMode;
-            applyTheme();
-            saveState();
-        }
-        function updateFontSize(sz) {
-            state.settings.fontSize = sz;
-            applyTheme();
-            saveState();
-            showToast('تم تحديث حجم الخط');
-        }
-
-        /* ==================== ENCRYPTED LOGIN (SHA-256) ==================== */
-        function updateDeviceBiometricUI() {
-            const bioBox = document.getElementById('biometric-login-box');
-            if (!bioBox) return;
-            if (isMobileDevice()) bioBox.classList.remove('hidden');
-            else bioBox.classList.add('hidden');
-        }
-
-        function pressPin(d) {
-            if (Date.now() < lockoutUntil) {
-                showToast('الدخول مقفل مؤقتاً — انتظر قليلاً', 'error');
-                return;
-            }
-            if (pinBuffer.length >= 4) return;
-            pinBuffer += d;
-            updatePinDots();
-            if (pinBuffer.length === 4) setTimeout(submitPin, 120);
-        }
-        function clearPin() { pinBuffer = ''; updatePinDots(); }
-        function updatePinDots() {
-            document.querySelectorAll('.pin-dot').forEach((dot, idx) => {
-                if (idx < pinBuffer.length) dot.classList.add('bg-amber-500', 'border-amber-500');
-                else dot.classList.remove('bg-amber-500', 'border-amber-500');
-            });
-        }
-
-        async function submitPin() {
-            if (Date.now() < lockoutUntil) {
-                showToast('تم قفل الدخول مؤقتاً', 'error');
-                clearPin();
-                return;
-            }
-            if (pinBuffer.length !== 4) return;
-
-            const enteredHash = await hashPinSHA256(pinBuffer);
-            const user = state.users.find(u => u.pinHash === enteredHash);
-            if (!user) {
-                failedPinAttempts++;
-                addAudit(`محاولة دخول خاطئة (${failedPinAttempts}/5)`);
-                if (failedPinAttempts >= 5) {
-                    lockoutUntil = Date.now() + 30000;
-                    addAudit('تم قفل الدخول لمدة 30 ثانية بعد 5 محاولات خاطئة');
-                    startLockoutCountdown();
-                    showToast('تم قفل الدخول 30 ثانية لحماية النظام', 'error');
-                } else {
-                    showToast('رمز الدخول غير صحيح', 'error');
-                }
-                clearPin();
-                return;
-            }
-            if (!user.active) {
-                showToast('هذا الحساب موقوف حالياً', 'error');
-                clearPin();
-                return;
-            }
-
-            failedPinAttempts = 0;
-            const warn = document.getElementById('lockout-warning');
-            if (warn) warn.classList.add('hidden');
-            currentUser = user;
-            clearPin();
-            addAudit(`تسجيل دخول مشفر (${user.name})`);
-            enterApp();
-        }
-
-        async function loginWithBiometric() {
-            if (Date.now() < lockoutUntil) {
-                showToast('الدخول مقفل مؤقتاً', 'error');
-                return;
-            }
-            const bioUsers = state.users.filter(u => u.active && u.biometricEnabled);
-            if (!bioUsers.length) {
-                showToast('لا توجد حسابات مفعلة بالبصمة', 'warn');
-                return;
-            }
-            if (window.PublicKeyCredential && location.protocol === 'https:') {
-                try {
-                    const challenge = new Uint8Array(32);
-                    window.crypto.getRandomValues(challenge);
-                    await navigator.credentials.get({
-                        publicKey: { challenge, timeout: 60000, userVerification: 'required' }
-                    });
-                    currentUser = bioUsers[0];
-                    addAudit(`تسجيل دخول بالبصمة (${currentUser.name})`);
-                    enterApp();
-                    return;
-                } catch {
-                    showToast('لم تكتمل المصادقة بالبصمة، استخدم رمز الدخول', 'warn');
-                    return;
-                }
-            }
-            showToast('البصمة الأصلية تعمل على رابط HTTPS — استخدم رمز الدخول الآن', 'info');
-        }
-
-        function startLockoutCountdown() {
-            const warn = document.getElementById('lockout-warning');
-            if (lockoutTimer) clearInterval(lockoutTimer);
-            lockoutTimer = setInterval(() => {
-                const left = Math.ceil((lockoutUntil - Date.now()) / 1000);
-                if (left <= 0) {
-                    clearInterval(lockoutTimer);
-                    lockoutTimer = null;
-                    failedPinAttempts = 0;
-                    warn.classList.add('hidden');
-                } else {
-                    warn.classList.remove('hidden');
-                    warn.innerText = `الدخول مقفل مؤقتاً — انتظر ${left} ثانية`;
-                }
-            }, 500);
-        }
-
-        /* ==================== AUTO-LOCK & ANTI-TAMPER ==================== */
-        function resetAutoLockTimer() {
-            if (autoLockTimer) clearTimeout(autoLockTimer);
-            const mins = parseInt(state.settings.autoLockMinutes ?? 3, 10);
-            if (!currentUser || !mins || mins <= 0) return;
-            autoLockTimer = setTimeout(() => {
-                if (currentUser) {
-                    addAudit(`قفل تلقائي للجلسة بعد ${mins} دقيقة`);
-                    showToast('تم قفل الشاشة تلقائياً', 'warn');
-                    logout();
-                }
-            }, mins * 60 * 1000);
-        }
-
-        document.addEventListener('contextmenu', (e) => {
-            if (currentUser && currentUser.role === 'cashier' && !isMobileDevice()) {
-                e.preventDefault();
-                showToast('غير مسموح بهذه العملية', 'warn');
-            }
+    async function pushCloud() {
+      saveLocal();
+      try {
+        await fetch(DB_URL, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(state)
         });
-        document.addEventListener('keydown', (e) => {
-            if (currentUser && currentUser.role === 'cashier' && !isMobileDevice()) {
-                const key = e.key.toUpperCase();
-                if (key === 'F12' || (e.ctrlKey && e.shiftKey && (key === 'I' || key === 'J' || key === 'C'))) {
-                    e.preventDefault();
-                    addAudit('محاولة فتح أدوات المطور من حساب الكاشير وتم منعها');
-                    showToast('تم منع الاختصار لحماية النظام', 'error');
-                }
-            }
+      } catch {}
+    }
+
+    async function pullCloud() {
+      try {
+        const res = await fetch(DB_URL);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data && typeof data === "object") {
+          state = { ...DEFAULT_STATE, ...data, brand: "KANAKA - قعدة بـ وش -" };
+          saveLocal();
+          renderAll();
+        }
+      } catch {}
+    }
+
+    function logAudit(action) {
+      state.audit.unshift({
+        time: new Date().toLocaleString("ar-EG"),
+        user: currentUser ? currentUser.name : "نظام",
+        action
+      });
+      state.audit = state.audit.slice(0, 200);
+    }
+
+    function updateDots() {
+      const dots = document.querySelectorAll("#pinDots .dot");
+      dots.forEach((d, i) => d.classList.toggle("filled", i < pinBuffer.length));
+    }
+
+    function setMsg(text, ok = false) {
+      const el = document.getElementById("lockMsg");
+      el.textContent = text;
+      el.className = ok ? "msg ok" : "msg";
+    }
+
+    function tryLogin() {
+      const acc = DEFAULT_ACCOUNTS.find(a => a.pin === pinBuffer);
+      pinBuffer = "";
+      updateDots();
+      if (!acc) {
+        setMsg("رمز الدخول غير صحيح");
+        return;
+      }
+      currentUser = acc;
+      setMsg("");
+      document.getElementById("lockScreen").style.display = "none";
+      document.getElementById("app").style.display = "block";
+      document.getElementById("userBadge").textContent = `${acc.name} (${acc.role === "partner" ? "شريك" : "وردية"})`;
+      document.querySelectorAll(".rbac-partner").forEach(el => {
+        el.classList.toggle("hidden", acc.role !== "partner");
+      });
+      logAudit("تسجيل دخول");
+      pushCloud();
+      renderAll();
+    }
+
+    document.querySelectorAll(".keypad .key[data-k]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (pinBuffer.length >= 4) return;
+        pinBuffer += btn.dataset.k;
+        updateDots();
+        if (pinBuffer.length === 4) tryLogin();
+      });
+    });
+    document.getElementById("btnClear").addEventListener("click", () => { pinBuffer = ""; updateDots(); setMsg(""); });
+    document.getElementById("btnEnter").addEventListener("click", tryLogin);
+
+    window.addEventListener("keydown", (e) => {
+      if (document.getElementById("lockScreen").style.display === "none") return;
+      if (/^[0-9]$/.test(e.key) && pinBuffer.length < 4) {
+        pinBuffer += e.key;
+        updateDots();
+        if (pinBuffer.length === 4) tryLogin();
+      } else if (e.key === "Backspace") {
+        pinBuffer = pinBuffer.slice(0, -1);
+        updateDots();
+      } else if (e.key === "Enter") {
+        tryLogin();
+      }
+    });
+
+    document.querySelectorAll("header .nav button[data-tab]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const tab = btn.dataset.tab;
+        if (tab !== "pos" && currentUser?.role !== "partner") return;
+        ["pos", "menu", "reports", "audit"].forEach(t => {
+          document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
         });
-        ['click', 'touchstart', 'keydown', 'mousemove'].forEach(evt => {
-            document.addEventListener(evt, resetAutoLockTimer, { passive: true });
-        });
+      });
+    });
 
-        /* ==================== STRICT RBAC & NAVIGATION ==================== */
-        function enterApp() {
-            document.getElementById('login-screen').classList.add('hidden');
-            document.getElementById('app-screen').classList.remove('hidden');
-            document.getElementById('header-user-name').innerText = currentUser.name;
-            document.getElementById('sidebar-user-name').innerText = currentUser.name;
+    function renderMenu() {
+      const grid = document.getElementById("menuGrid");
+      grid.innerHTML = state.menu.map(item => `
+        <button class="item-btn" onclick="addToCart(${item.id})">
+          <strong>${item.name}</strong>
+          <span>${item.price} ج.م</span>
+        </button>
+      `).join("");
+    }
 
-            const isPartner = currentUser.role === 'partner';
-            document.querySelectorAll('.partner-only').forEach(el => {
-                if (isPartner) { el.classList.remove('hidden'); el.style.display = ''; }
-                else { el.classList.add('hidden'); el.style.display = 'none'; }
-            });
+    window.addToCart = function(id) {
+      const item = state.menu.find(m => m.id === id);
+      if (!item) return;
+      const found = cart.find(c => c.id === id);
+      if (found) found.qty += 1;
+      else cart.push({ id: item.id, name: item.name, price: item.price, qty: 1 });
+      renderCart();
+    };
 
-            const expSource = document.getElementById('exp-source');
-            if (expSource) {
-                Array.from(expSource.options).forEach(opt => {
-                    if (opt.value !== 'drawer') {
-                        opt.hidden = !isPartner;
-                        opt.disabled = !isPartner;
-                    }
-                });
-                if (!isPartner) expSource.value = 'drawer';
-            }
+    window.removeCart = function(id) {
+      cart = cart.filter(c => c.id !== id);
+      renderCart();
+    };
 
-            updateShiftBadge();
-            renderPOS();
-            renderInventory();
-            renderExpenses();
-            if (isPartner) { renderReports(); renderAudit(); renderSettings(); }
-            resetAutoLockTimer();
-            switchTab('pos');
-        }
+    function renderCart() {
+      const body = document.getElementById("cartBody");
+      let total = 0;
+      body.innerHTML = cart.map(c => {
+        const line = c.qty * c.price;
+        total += line;
+        return `<tr><td>${c.name}</td><td>${c.qty}</td><td>${line}</td><td><button class="btn danger" onclick="removeCart(${c.id})">×</button></td></tr>`;
+      }).join("");
+      document.getElementById("cartTotal").textContent = total;
+    }
 
-        function logout() {
-            if (autoLockTimer) clearTimeout(autoLockTimer);
-            if (currentUser) addAudit(`تسجيل خروج (${currentUser.name})`);
-            currentUser = null;
-            clearPin();
-            document.getElementById('app-screen').classList.add('hidden');
-            document.getElementById('login-screen').classList.remove('hidden');
-            updateDeviceBiometricUI();
-        }
+    document.getElementById("btnCheckout").addEventListener("click", () => {
+      if (!cart.length) return;
+      const total = cart.reduce((s, c) => s + c.qty * c.price, 0);
+      const table = document.getElementById("tableNo").value.trim() || "عام";
+      state.orders.unshift({ time: new Date().toLocaleString("ar-EG"), table, total, cashier: currentUser.name, items: cart });
+      logAudit(`فاتورة طاولة ${table} بقيمة ${total} ج.م`);
+      cart = [];
+      document.getElementById("tableNo").value = "";
+      renderCart();
+      renderReports();
+      renderAudit();
+      pushCloud();
+      window.print();
+    });
 
-        function switchTab(tab) {
-            const restrictedTabs = ['reports', 'settings', 'audit'];
-            if (restrictedTabs.includes(tab) && (!currentUser || currentUser.role !== 'partner')) {
-                showToast('غير مصرح لك بالوصول إلى هذه الصفحة', 'error');
-                tab = 'pos';
-            }
-            const isPartner = currentUser && currentUser.role === 'partner';
-            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
-            document.getElementById(`tab-${tab}`).classList.remove('hidden');
+    document.getElementById("btnAddExpense").addEventListener("click", () => {
+      const note = document.getElementById("expNote").value.trim();
+      const amount = Number(document.getElementById("expAmount").value);
+      if (!note || !amount) return;
+      state.expenses.unshift({ time: new Date().toLocaleString("ar-EG"), note, amount, by: currentUser.name });
+      logAudit(`مصروف: ${note} (${amount} ج.م)`);
+      document.getElementById("expNote").value = "";
+      document.getElementById("expAmount").value = "";
+      renderReports();
+      renderAudit();
+      pushCloud();
+    });
 
-            document.querySelectorAll('.nav-tab').forEach(btn => {
-                if (btn.dataset.tab === tab) {
-                    btn.className = 'nav-tab w-full px-3.5 py-2.5 rounded-xl text-sm font-bold flex items-center gap-3 bg-amber-600 text-white transition';
-                } else {
-                    btn.className = 'nav-tab w-full px-3.5 py-2.5 rounded-xl text-sm font-bold flex items-center gap-3 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition';
-                }
-                if (restrictedTabs.includes(btn.dataset.tab)) {
-                    btn.classList.add('partner-only');
-                    if (!isPartner) { btn.classList.add('hidden'); btn.style.display = 'none'; }
-                    else { btn.classList.remove('hidden'); btn.style.display = ''; }
-                }
-            });
+    document.getElementById("btnAddItem").addEventListener("click", () => {
+      if (currentUser?.role !== "partner") return;
+      const name = document.getElementById("newItemName").value.trim();
+      const price = Number(document.getElementById("newItemPrice").value);
+      if (!name || !price) return;
+      state.menu.push({ id: Date.now(), name, price });
+      logAudit(`إضافة صنف: ${name} (${price} ج.م)`);
+      document.getElementById("newItemName").value = "";
+      document.getElementById("newItemPrice").value = "";
+      renderMenu();
+      renderAudit();
+      pushCloud();
+    });
 
-            document.querySelectorAll('.mob-nav-tab').forEach(btn => {
-                if (btn.dataset.tab === tab) {
-                    btn.className = 'mob-nav-tab flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-amber-600 dark:text-amber-400';
-                } else {
-                    btn.className = 'mob-nav-tab flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-slate-500 dark:text-slate-400';
-                }
-                if (restrictedTabs.includes(btn.dataset.tab)) {
-                    btn.classList.add('partner-only');
-                    if (!isPartner) { btn.classList.add('hidden'); btn.style.display = 'none'; }
-                    else { btn.classList.remove('hidden'); btn.style.display = ''; }
-                }
-            });
+    function renderReports() {
+      const sales = state.orders.reduce((s, o) => s + (o.total || 0), 0);
+      const exp = state.expenses.reduce((s, e) => s + (e.amount || 0), 0);
+      document.getElementById("repSales").textContent = sales;
+      document.getElementById("repExpenses").textContent = exp;
+      document.getElementById("repNet").textContent = sales - exp;
+    }
 
-            if (tab === 'reports' && isPartner) renderReports();
-            if (tab === 'audit' && isPartner) renderAudit();
-            if (tab === 'settings' && isPartner) renderSettings();
-            if (tab === 'inventory') renderInventory();
-            if (tab === 'expenses') renderExpenses();
-        }
+    function renderAudit() {
+      document.getElementById("auditBody").innerHTML = state.audit.slice(0, 50).map(a =>
+        `<tr><td>${a.time}</td><td>${a.user}</td><td>${a.action}</td></tr>`
+      ).join("");
+    }
 
-        /* ==================== 3 SHIFTS MANAGEMENT ==================== */
-        function updateShiftBadge() {
-            const b = document.getElementById('header-shift-badge');
-            if (state.activeShift) {
-                b.innerText = `${state.activeShift.name} — مفتوحة`;
-                b.className = 'px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-bold';
-            } else {
-                b.innerText = 'وردية غير مفتوحة';
-                b.className = 'px-1.5 py-0.5 rounded bg-red-500/15 text-red-600 dark:text-red-400 font-bold';
-            }
-        }
+    function renderAll() {
+      renderMenu();
+      renderCart();
+      renderReports();
+      renderAudit();
+    }
 
-        function openShiftModal() {
-            if (!state.activeShift) {
-                openModal(`
-                    <h3 class="text-lg font-extrabold mb-3"><i class="fa-solid fa-door-open text-emerald-500 ml-1"></i> فتح وردية جديدة</h3>
-                    <div class="space-y-3">
-                        <div>
-                            <label class="text-xs font-bold text-slate-500 block mb-1">اختر الوردية</label>
-                            <select id="sh-name" class="w-full bg-slate-100 dark:bg-slate-800 rounded-xl p-2.5 text-sm border border-slate-300 dark:border-slate-700 outline-none">
-                                ${state.settings.shiftNames.map(s => `<option value="${s}">${s}</option>`).join('')}
-                            </select>
-                        </div>
-                        <div>
-                            <label class="text-xs font-bold text-slate-500 block mb-1">العهدة (الفكة المستلمة - ج.م)</label>
-                            <input type="number" id="sh-opening" value="200" min="0" class="w-full bg-slate-100 dark:bg-slate-800 rounded-xl p-2.5 text-sm border border-slate-300 dark:border-slate-700 outline-none">
-                        </div>
-                        <div class="flex gap-2 pt-2">
-                            <button onclick="confirmOpenShift()" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm">فتح الوردية</button>
-                            <button onclick="closeModal()" class="px-4 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-sm font-bold">إلغاء</button>
-                        </div>
-                    </div>
-                `);
-            } else {
-                const s = state.activeShift;
-                const shiftOrders = state.orders.filter(o => o.shiftId === s.id);
-                const cashSales = shiftOrders.filter(o => o.payment === 'كاش').reduce((a, b) => a + b.total, 0);
-                const otherSales = shiftOrders.filter(o => o.payment !== 'كاش').reduce((a, b) => a + b.total, 0);
-                const drawerExp = state.expenses.filter(e => e.shiftId === s.id && e.source === 'drawer').reduce((a, b) => a + b.amount, 0);
-                const expectedCash = s.openingCash + cashSales - drawerExp;
-                const hideExpected = currentUser.role !== 'partner' && state.settings.blindClose;
+    document.getElementById("btnSync").addEventListener("click", async () => {
+      await pushCloud();
+      await pullCloud();
+      alert("تمت المزامنة مع Firebase");
+    });
 
-                openModal(`
-                    <h3 class="text-lg font-extrabold mb-2"><i class="fa-solid fa-lock text-amber-500 ml-1"></i> تقفيل الوردية (Z-Report)</h3>
-                    <p class="text-xs text-slate-500 mb-3">${s.name} • بواسطة: ${s.cashierName}</p>
-                    <div class="bg-slate-100 dark:bg-slate-800 rounded-xl p-3 space-y-1.5 text-xs mb-3">
-                        <div class="flex justify-between"><span>العهدة:</span><span class="font-bold">${s.openingCash} ج.م</span></div>
-                        <div class="flex justify-between"><span>مبيعات الكاش:</span><span class="font-bold text-emerald-500">${cashSales} ج.م</span></div>
-                        <div class="flex justify-between"><span>محافظ/فيزا:</span><span class="font-bold text-blue-500">${otherSales} ج.م</span></div>
-                        <div class="flex justify-between"><span>مصاريف الدرج:</span><span class="font-bold text-red-500">${drawerExp} ج.م</span></div>
-                        ${!hideExpected ? `<div class="flex justify-between border-t border-slate-300 dark:border-slate-700 pt-1.5 text-sm font-extrabold text-amber-500"><span>المطلوب بالدرج:</span><span>${expectedCash} ج.م</span></div>` : `<div class="text-amber-500 font-bold text-center pt-1">الجرد الأعمى مفعل — أدخل المبلغ الفعلي</div>`}
-                    </div>
-                    <div class="mb-3">
-                        <label class="text-xs font-bold text-slate-500 block mb-1">المبلغ الفعلي بالدرج (ج.م)</label>
-                        <input type="number" id="sh-actual" min="0" placeholder="0" class="w-full bg-slate-100 dark:bg-slate-800 rounded-xl p-2.5 text-sm font-bold border border-slate-300 dark:border-slate-700 outline-none">
-                    </div>
-                    <div class="flex gap-2">
-                        <button onclick="confirmCloseShift(${cashSales}, ${otherSales}, ${drawerExp}, ${expectedCash})" class="flex-1 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold text-sm">تقفيل وطباعة</button>
-                        <button onclick="closeModal()" class="px-4 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-sm font-bold">إلغاء</button>
-                    </div>
-                `);
-            }
-        }
+    document.getElementById("btnLogout").addEventListener("click", () => {
+      logAudit("تسجيل خروج");
+      pushCloud();
+      currentUser = null;
+      document.getElementById("app").style.display = "none";
+      document.getElementById("lockScreen").style.display = "flex";
+    });
 
-        function confirmOpenShift() {
-            const name = document.getElementById('sh-name').value;
-            const openingCash = parseFloat(document.getElementById('sh-opening').value) || 0;
-            state.activeShift = { id: 'SH-' + Date.now(), name, cashierName: currentUser.name, openedAt: nowStr(), openingCash };
-            addAudit(`فتح وردية ${name} بعهدة ${openingCash} ج.م`);
-            updateShiftBadge(); saveState(); closeModal(); showToast('تم فتح الوردية بنجاح');
-        }
-
-        function confirmCloseShift(cashSales, otherSales, drawerExp, expectedCash) {
-            const actualVal = document.getElementById('sh-actual').value;
-            if (actualVal === '') { showToast('يرجى إدخال المبلغ الفعلي', 'warn'); return; }
-            const actualCash = parseFloat(actualVal) || 0;
-            const diff = actualCash - expectedCash;
-            const closed = { ...state.activeShift, closedAt: nowStr(), cashSales, otherSales, drawerExp, expectedCash, actualCash, diff };
-            state.shifts.unshift(closed);
-            addAudit(`تقفيل وردية ${closed.name} | الفعلي: ${actualCash} | الفرق: ${diff} ج.م`);
-            state.activeShift = null;
-            saveState(); updateShiftBadge(); closeModal();
-            showToast(`تم تقفيل الوردية (${diff === 0 ? 'مضبوطة' : diff > 0 ? 'زيادة ' + diff : 'عجز ' + Math.abs(diff)} ج.م)`, diff < 0 ? 'error' : 'success');
-            printZReport(closed);
-        }
-
-        /* ==================== POS ==================== */
-        function renderPOS() {
-            // Dynamic Tables
-            const tablesBar = document.getElementById('pos-tables-bar');
-            tablesBar.innerHTML = `<span class="text-xs font-bold text-slate-500 ml-1 shrink-0"><i class="fa-solid fa-chair"></i> الطلب:</span>` +
-                `<button onclick="selectTable('تيك أواي')" class="tbl-btn px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap ${currentTable === 'تيك أواي' ? 'bg-amber-600 text-white' : 'bg-slate-100 dark:bg-slate-800'}">تيك أواي</button>` +
-                state.tables.map(t => `
-                    <button onclick="selectTable('${t.name}')" class="tbl-btn px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap flex items-center gap-1.5 ${currentTable === t.name ? 'bg-amber-600 text-white' : 'bg-slate-100 dark:bg-slate-800'}">
-                        <span class="w-1.5 h-1.5 rounded-full ${t.status === 'مشغولة' ? 'bg-red-500' : 'bg-emerald-500'}"></span>
-                        ${t.name}
-                    </button>
-                `).join('');
-
-            // Dynamic Categories
-            const cats = ['الكل', ...state.categories];
-            document.getElementById('pos-categories').innerHTML = cats.map(c => `
-                <button onclick="setCategory('${c}')" class="px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition ${currentCategory === c ? 'bg-amber-600 text-white shadow' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800'}">${c}</button>
-            `).join('');
-
-            // Dynamic Products
-            const filtered = currentCategory === 'الكل' ? state.products : state.products.filter(p => p.category === currentCategory);
-            document.getElementById('pos-products').innerHTML = filtered.map(p => `
-                <button onclick="addToCart(${p.id})" class="bg-white dark:bg-slate-900 hover:border-amber-500 active:scale-95 border border-slate-200 dark:border-slate-800 rounded-2xl p-3 text-right transition shadow-sm flex flex-col justify-between min-h-[88px]">
-                    <div class="text-xs sm:text-sm font-extrabold leading-snug">${p.name}</div>
-                    <div class="flex items-center justify-between mt-2">
-                        <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500">${p.category}</span>
-                        <span class="text-sm font-extrabold text-amber-600 dark:text-amber-400">${p.price} ج</span>
-                    </div>
-                </button>
-            `).join('');
-
-            document.getElementById('payment-methods-container').innerHTML = state.settings.paymentMethods.map(m => `
-                <button onclick="setPayment('${m}')" class="py-2 rounded-xl text-xs font-bold border transition ${currentPayment === m ? 'bg-amber-600/15 border-amber-500 text-amber-600 dark:text-amber-400' : 'bg-slate-100 dark:bg-slate-800 border-transparent text-slate-600 dark:text-slate-300'}">${m}</button>
-            `).join('');
-            renderCart();
-        }
-        function setCategory(c) { currentCategory = c; renderPOS(); }
-        function setPayment(m) { currentPayment = m; renderPOS(); }
-        function selectTable(t) {
-            currentTable = t;
-            document.getElementById('cart-table-label').innerText = t;
-            renderPOS();
-        }
-        function addToCart(pid) {
-            const prod = state.products.find(p => p.id === pid);
-            if (!prod) return;
-            const existing = cart.find(i => i.id === pid);
-            if (existing) existing.qty++;
-            else cart.push({ ...prod, qty: 1 });
-            renderCart();
-        }
-        function changeCartQty(pid, delta) {
-            const item = cart.find(i => i.id === pid);
-            if (!item) return;
-            item.qty += delta;
-            if (item.qty <= 0) cart = cart.filter(i => i.id !== pid);
-            renderCart();
-        }
-        function clearCart() { cart = []; document.getElementById('cart-discount').value = 0; renderCart(); }
-        function renderCart() {
-            const box = document.getElementById('cart-items');
-            if (!cart.length) {
-                box.innerHTML = `<div class="h-full flex flex-col items-center justify-center text-slate-400 py-8 text-xs"><i class="fa-solid fa-basket-shopping text-2xl mb-2 opacity-40"></i> اضغط على الأصناف لإضافتها</div>`;
-            } else {
-                box.innerHTML = cart.map(item => `
-                    <div class="flex items-center justify-between gap-2 bg-slate-50 dark:bg-slate-800/70 p-2 rounded-xl">
-                        <div class="flex-1 min-w-0">
-                            <div class="text-xs font-bold truncate">${item.name}</div>
-                            <div class="text-[11px] text-amber-600 dark:text-amber-400 font-bold">${item.price * item.qty} ج.م</div>
-                        </div>
-                        <div class="flex items-center gap-1.5">
-                            <button onclick="changeCartQty(${item.id}, -1)" class="w-6 h-6 rounded-lg bg-slate-200 dark:bg-slate-700 font-bold text-xs">-</button>
-                            <span class="w-5 text-center text-xs font-bold">${item.qty}</span>
-                            <button onclick="changeCartQty(${item.id}, 1)" class="w-6 h-6 rounded-lg bg-amber-600 text-white font-bold text-xs">+</button>
-                        </div>
-                    </div>`).join('');
-            }
-            const subtotal = cart.reduce((a, b) => a + b.price * b.qty, 0);
-            const taxRate = parseFloat(state.settings.taxRate) || 0;
-            const tax = Math.round(subtotal * (taxRate / 100) * 100) / 100;
-            const discount = parseFloat(document.getElementById('cart-discount').value) || 0;
-            const total = Math.max(0, subtotal + tax - discount);
-            document.getElementById('cart-subtotal').innerText = `${subtotal} ج.م`;
-            document.getElementById('cart-tax-label').innerText = `الخدمة/الضريبة (${taxRate}%)`;
-            document.getElementById('cart-tax').innerText = `${tax} ج.م`;
-            document.getElementById('cart-total').innerText = `${total} ج.م`;
-        }
-
-        function completeOrder() {
-            if (!state.activeShift) { showToast('يرجى فتح وردية أولاً', 'warn'); openShiftModal(); return; }
-            if (!cart.length) { showToast('الفاتورة فارغة', 'warn'); return; }
-            const subtotal = cart.reduce((a, b) => a + b.price * b.qty, 0);
-            const taxRate = parseFloat(state.settings.taxRate) || 0;
-            const tax = Math.round(subtotal * (taxRate / 100) * 100) / 100;
-            const discount = parseFloat(document.getElementById('cart-discount').value) || 0;
-            const total = Math.max(0, subtotal + tax - discount);
-            const order = {
-                id: 'INV-' + (state.orders.length + 1001),
-                time: nowStr(), table: currentTable, items: JSON.parse(JSON.stringify(cart)),
-                subtotal, tax, discount, total, payment: currentPayment,
-                cashier: currentUser.name, shiftId: state.activeShift.id, shiftName: state.activeShift.name
-            };
-            state.orders.unshift(order);
-            addAudit(`فاتورة ${order.id} بقيمة ${order.total} ج.م (${order.payment})`);
-            saveState();
-            showToast(`تم تسجيل الفاتورة ${order.id}`);
-            if (state.settings.autoPrint) printReceipt(order);
-            clearCart();
-        }
-
-        function printReceipt(order) {
-            const area = document.getElementById('print-area');
-            area.innerHTML = `
-                <div style="text-align:center; border-bottom:1px dashed #000; padding-bottom:6px; margin-bottom:6px;">
-                    <div style="width:48px; height:48px; margin:0 auto 4px;">
-                        <svg viewBox="0 0 120 120" width="48" height="48" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M57 44 C54 31, 63 22, 59 6" fill="none" stroke="#000" stroke-width="6" stroke-linecap="round"/>
-                            <circle cx="60" cy="68" r="32" fill="none" stroke="#000" stroke-width="5"/>
-                            <path d="M62 67 L94 56 C97 55, 99 59, 95 61 L63 72 Z" fill="#000"/>
-                            <path d="M46 46 L68 46 L68 54 L76 92 C77 95, 74 97, 71 97 L43 97 C40 97, 37 95, 38 92 L46 54 Z" fill="#000"/>
-                        </svg>
-                    </div>
-                    <div style="font-size:18px; font-weight:900; letter-spacing:1px;">${state.settings.cafeName}</div>
-                    <div style="font-size:12px; font-weight:bold;">- قعدة بـ وش -</div>
-                    ${state.settings.address ? `<div>${state.settings.address}</div>` : ''}
-                    ${state.settings.phone ? `<div>${state.settings.phone}</div>` : ''}
-                    <div>فاتورة: ${order.id} | ${order.table}</div>
-                    <div>${order.time}</div>
-                    <div>الكاشير: ${order.cashier}</div>
-                </div>
-                <table style="width:100%; border-collapse:collapse; margin-bottom:6px;">
-                    <thead><tr style="border-bottom:1px solid #000;"><th style="text-align:right;">الصنف</th><th>العدد</th><th style="text-align:left;">السعر</th></tr></thead>
-                    <tbody>${order.items.map(i => `<tr><td>${i.name}</td><td style="text-align:center;">${i.qty}</td><td style="text-align:left;">${i.price * i.qty}</td></tr>`).join('')}</tbody>
-                </table>
-                <div style="border-top:1px dashed #000; padding-top:6px;">
-                    <div style="display:flex; justify-content:space-between;"><span>الفرعي:</span><span>${order.subtotal} ج.م</span></div>
-                    ${order.tax ? `<div style="display:flex; justify-content:space-between;"><span>ضريبة/خدمة:</span><span>${order.tax} ج.م</span></div>` : ''}
-                    ${order.discount ? `<div style="display:flex; justify-content:space-between;"><span>خصم:</span><span>${order.discount} ج.م</span></div>` : ''}
-                    <div style="display:flex; justify-content:space-between; font-size:14px; font-weight:bold; margin-top:4px;"><span>الإجمالي:</span><span>${order.total} ج.م</span></div>
-                    <div style="display:flex; justify-content:space-between;"><span>الدفع:</span><span>${order.payment}</span></div>
-                </div>
-                <div style="text-align:center; margin-top:10px; border-top:1px dashed #000; padding-top:6px;">${state.settings.receiptFooter}</div>
-            `;
-            area.classList.remove('hidden');
-            window.print();
-            area.classList.add('hidden');
-        }
-
-        function printZReport(sh) {
-            const area = document.getElementById('print-area');
-            area.innerHTML = `
-                <div style="text-align:center; border-bottom:1px dashed #000; padding-bottom:6px; margin-bottom:6px;">
-                    <div style="font-size:15px; font-weight:bold;">${state.settings.cafeName}</div>
-                    <div style="font-weight:bold;">تقرير تقفيل الوردية (Z-Report)</div>
-                    <div>${sh.name}</div>
-                    <div>الكاشير: ${sh.cashierName}</div>
-                    <div>الإغلاق: ${sh.closedAt}</div>
-                </div>
-                <div style="line-height:1.8;">
-                    <div style="display:flex; justify-content:space-between;"><span>العهدة:</span><span>${sh.openingCash} ج.م</span></div>
-                    <div style="display:flex; justify-content:space-between;"><span>مبيعات الكاش:</span><span>${sh.cashSales} ج.م</span></div>
-                    <div style="display:flex; justify-content:space-between;"><span>محافظ/فيزا:</span><span>${sh.otherSales} ج.م</span></div>
-                    <div style="display:flex; justify-content:space-between;"><span>مصاريف الدرج:</span><span>${sh.drawerExp} ج.م</span></div>
-                    <div style="display:flex; justify-content:space-between; font-weight:bold; border-top:1px solid #000;"><span>المطلوب بالدرج:</span><span>${sh.expectedCash} ج.م</span></div>
-                    <div style="display:flex; justify-content:space-between; font-weight:bold;"><span>الفعلي:</span><span>${sh.actualCash} ج.م</span></div>
-                    <div style="display:flex; justify-content:space-between; font-weight:bold;"><span>العجز/الزيادة:</span><span>${sh.diff} ج.م</span></div>
-                </div>
-            `;
-            area.classList.remove('hidden');
-            window.print();
-            area.classList.add('hidden');
-        }
-
-        /* ==================== INVENTORY ==================== */
-        function renderInventory() {
-            const lowCount = state.inventory.filter(i => i.qty <= i.minQty).length;
-            const b = document.getElementById('sidebar-low-stock-badge');
-            if (b) { if (lowCount > 0) { b.innerText = lowCount; b.classList.remove('hidden'); } else b.classList.add('hidden'); }
-
-            document.getElementById('inventory-grid').innerHTML = state.inventory.map(item => {
-                const isLow = item.qty <= item.minQty;
-                return `
-                    <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border ${isLow ? 'border-red-500/80' : 'border-slate-200 dark:border-slate-800'} shadow-sm">
-                        <div class="flex items-start justify-between mb-2">
-                            <div>
-                                <div class="font-extrabold text-sm">${item.name}</div>
-                                <div class="text-[11px] text-slate-500">حد التنبيه: ${item.minQty} ${item.unit}</div>
-                            </div>
-                            ${isLow ? '<span class="px-2 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-bold">نواقص!</span>' : '<span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 text-[10px] font-bold">متوفر</span>'}
-                        </div>
-                        <div class="text-2xl font-extrabold mb-3 ${isLow ? 'text-red-500' : 'text-amber-500'}">${item.qty} <span class="text-xs font-normal text-slate-500">${item.unit}</span></div>
-                        <div class="flex gap-2">
-                            <button onclick="openStockModal('withdraw', '${item.id}')" class="flex-1 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold">سحب من المونة</button>
-                            ${currentUser && currentUser.role === 'partner' ? `<button onclick="openStockModal('supply', '${item.id}')" class="flex-1 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">توريد بضاعة</button>` : ''}
-                        </div>
-                    </div>`;
-            }).join('');
-
-            document.getElementById('inventory-log-body').innerHTML = state.inventoryLogs.length
-                ? state.inventoryLogs.map(l => `
-                    <tr>
-                        <td class="p-2.5 text-slate-500">${l.time}</td>
-                        <td class="p-2.5 font-bold">${l.itemName}</td>
-                        <td class="p-2.5"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${l.type === 'سحب' ? 'bg-amber-500/15 text-amber-500' : 'bg-emerald-500/15 text-emerald-500'}">${l.type}</span></td>
-                        <td class="p-2.5 font-bold">${l.qty} ${l.unit}</td>
-                        <td class="p-2.5 font-bold">${l.user}</td>
-                        <td class="p-2.5 text-slate-500">${l.shift}</td>
-                    </tr>`).join('')
-                : '<tr><td colspan="6" class="p-4 text-center text-slate-500">لا توجد حركات مسجلة بعد</td></tr>';
-        }
-
-        function openStockModal(mode, id = null) {
-            if (mode === 'withdraw' && currentUser.role !== 'partner' && !state.settings.allowCashierStock) {
-                showToast('السحب من المخزن موقوف من الإعدادات', 'error'); return;
-            }
-            if (mode === 'add_new') {
-                openModal(`
-                    <h3 class="text-base font-extrabold mb-3">إضافة خامة جديدة</h3>
-                    <div class="space-y-3">
-                        <input id="new-inv-name" placeholder="اسم الخامة" class="w-full bg-slate-100 dark:bg-slate-800 rounded-xl p-2.5 text-sm border border-slate-300 dark:border-slate-700 outline-none">
-                        <input id="new-inv-unit" placeholder="الوحدة (كجم / علبة / لتر)" class="w-full bg-slate-100 dark:bg-slate-800 rounded-xl p-2.5 text-sm border border-slate-300 dark:border-slate-700 outline-none">
-                        <input id="new-inv-qty" type="number" placeholder="الكمية الحالية" class="w-full bg-slate-100 dark:bg-slate-800 rounded-xl p-2.5 text-sm border border-slate-300 dark:border-slate-700 outline-none">
-                        <input id="new-inv-min" type="number" placeholder="حد التنبيه للنواقص" class="w-full bg-slate-100 dark:bg-slate-800 rounded-xl p-2.5 text-sm border border-slate-300 dark:border-slate-700 outline-none">
-                        <div class="flex gap-2"><button onclick="confirmNewInvItem()" class="flex-1 py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-sm">إضافة</button><button onclick="closeModal()" class="px-4 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-sm font-bold">إلغاء</button></div>
-                    </div>
-                `);
-                return;
-            }
-            const item = state.inventory.find(i => i.id === id);
-            openModal(`
-                <h3 class="text-base font-extrabold mb-2">${mode === 'withdraw' ? 'سحب من المونة' : 'توريد بضاعة'}: ${item.name}</h3>
-                <p class="text-xs text-slate-500 mb-3">المتوفر حالياً: ${item.qty} ${item.unit}</p>
-                <input id="stock-move-qty" type="number" step="0.25" min="0.1" placeholder="الكمية (${item.unit})" class="w-full bg-slate-100 dark:bg-slate-800 rounded-xl p-2.5 text-sm border border-slate-300 dark:border-slate-700 outline-none mb-3">
-                <div class="flex gap-2">
-                    <button onclick="confirmStockMove('${mode}', '${item.id}')" class="flex-1 py-2.5 rounded-xl ${mode === 'withdraw' ? 'bg-amber-600' : 'bg-emerald-600'} text-white font-bold text-sm">تأكيد</button>
-                    <button onclick="closeModal()" class="px-4 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-sm font-bold">إلغاء</button>
-                </div>
-            `);
-        }
-
-        function confirmNewInvItem() {
-            const name = document.getElementById('new-inv-name').value.trim();
-            const unit = document.getElementById('new-inv-unit').value.trim() || 'وحدة';
-            const qty = parseFloat(document.getElementById('new-inv-qty').value) || 0;
-            const minQty = parseFloat(document.getElementById('new-inv-min').value) || 1;
-            if (!name) return;
-            state.inventory.push({ id: 'i' + Date.now(), name, unit, qty, minQty });
-            addAudit(`إضافة خامة جديدة: ${name}`);
-            saveState(); closeModal(); renderInventory(); showToast('تمت الإضافة');
-        }
-
-        function confirmStockMove(mode, id) {
-            const item = state.inventory.find(i => i.id === id);
-            const qty = parseFloat(document.getElementById('stock-move-qty').value) || 0;
-            if (qty <= 0) return;
-            if (mode === 'withdraw') {
-                if (qty > item.qty) { showToast('الكمية أكبر من المتوفر', 'error'); return; }
-                item.qty = Math.round((item.qty - qty) * 100) / 100;
-            } else {
-                item.qty = Math.round((item.qty + qty) * 100) / 100;
-            }
-            const log = {
-                time: nowStr(), itemName: item.name, unit: item.unit,
-                type: mode === 'withdraw' ? 'سحب' : 'توريد', qty,
-                user: currentUser.name, shift: state.activeShift ? state.activeShift.name : 'بدون وردية'
-            };
-            state.inventoryLogs.unshift(log);
-            addAudit(`${log.type} مخزن: ${qty} ${item.unit} ${item.name}`);
-            saveState(); closeModal(); renderInventory(); showToast(`تم تسجيل ${log.type}`);
-        }
-
-        /* ==================== EXPENSES ==================== */
-        function handleAddExpense(e) {
-            e.preventDefault();
-            const source = document.getElementById('exp-source').value;
-            if (source === 'drawer' && currentUser.role !== 'partner' && !state.settings.allowCashierExpense) {
-                showToast('مصاريف الدرج موقوفة من الإعدادات', 'error'); return;
-            }
-            const category = document.getElementById('exp-category').value;
-            const amount = parseFloat(document.getElementById('exp-amount').value) || 0;
-            const note = document.getElementById('exp-note').value.trim();
-            state.expenses.unshift({
-                id: 'EXP-' + Date.now(), time: nowStr(), source, category, amount, note,
-                user: currentUser.name, shiftId: state.activeShift ? state.activeShift.id : null
-            });
-            addAudit(`مصروف ${amount} ج.م (${category} - ${note})`);
-            saveState(); e.target.reset(); renderExpenses(); showToast('تم تسجيل المصروف');
-        }
-        function renderExpenses() {
-            const total = state.expenses.reduce((a, b) => a + b.amount, 0);
-            document.getElementById('expenses-total-badge').innerText = `الإجمالي: ${total} ج.م`;
-            const srcMap = { drawer: 'درج الكاشير', safe: 'خزنة الكافيه', partner_pocket: 'جيب الشريك' };
-            document.getElementById('expenses-table-body').innerHTML = state.expenses.length
-                ? state.expenses.map(ex => `
-                    <tr>
-                        <td class="p-2.5 text-slate-500">${ex.time}</td>
-                        <td class="p-2.5"><div class="font-bold">${ex.category}</div><div class="text-[11px] text-slate-500">${ex.note}</div></td>
-                        <td class="p-2.5"><span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-bold text-[10px]">${srcMap[ex.source] || ex.source}</span></td>
-                        <td class="p-2.5 font-extrabold text-red-500">${ex.amount} ج.م</td>
-                        <td class="p-2.5 font-bold">${ex.user}</td>
-                    </tr>`).join('')
-                : '<tr><td colspan="5" class="p-4 text-center text-slate-500">لا توجد مصاريف مسجلة</td></tr>';
-        }
-
-        /* ==================== REPORTS & AUDIT ==================== */
-        function renderReports() {
-            const totalSales = state.orders.reduce((a, b) => a + b.total, 0);
-            const cashSales = state.orders.filter(o => o.payment === 'كاش').reduce((a, b) => a + b.total, 0);
-            const elecSales = totalSales - cashSales;
-            const totalExp = state.expenses.reduce((a, b) => a + b.amount, 0);
-            document.getElementById('kpi-sales').innerText = `${totalSales} ج.م`;
-            document.getElementById('kpi-expenses').innerText = `${totalExp} ج.م`;
-            document.getElementById('kpi-profit').innerText = `${totalSales - totalExp} ج.م`;
-            document.getElementById('kpi-split').innerText = `${cashSales} / ${elecSales} ج.م`;
-
-            document.getElementById('shifts-history-body').innerHTML = state.shifts.length
-                ? state.shifts.map(s => `
-                    <tr>
-                        <td class="p-2.5 font-bold">${s.name}</td>
-                        <td class="p-2.5">${s.cashierName}</td>
-                        <td class="p-2.5">${s.openingCash}</td>
-                        <td class="p-2.5 text-emerald-500 font-bold">${s.cashSales}</td>
-                        <td class="p-2.5 text-red-500">${s.drawerExp}</td>
-                        <td class="p-2.5 font-bold">${s.expectedCash}</td>
-                        <td class="p-2.5 font-bold">${s.actualCash}</td>
-                        <td class="p-2.5 font-extrabold ${s.diff < 0 ? 'text-red-500' : 'text-emerald-500'}">${s.diff} ج.م</td>
-                    </tr>`).join('')
-                : '<tr><td colspan="8" class="p-4 text-center text-slate-500">لم يتم تقفيل أي وردية بعد</td></tr>';
-        }
-
-        function renderAudit() {
-            document.getElementById('audit-log-list').innerHTML = state.auditLogs.length
-                ? state.auditLogs.map(a => `
-                    <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">
-                        <div><span class="font-bold text-amber-600 dark:text-amber-400">${a.user}</span>: ${a.action}</div>
-                        <span class="text-[10px] text-slate-500 whitespace-nowrap">${a.time}</span>
-                    </div>`).join('')
-                : '<div class="text-slate-500 text-center p-4">سجل الرقابة فارغ</div>';
-        }
-
-        /* ==================== SETTINGS & FULL PARTNER CONTROL ==================== */
-        function renderSettings() {
-            document.getElementById('set-cafe-name').value = state.settings.cafeName;
-            document.getElementById('set-cafe-phone').value = state.settings.phone || '';
-            document.getElementById('set-cafe-address').value = state.settings.address || '';
-            document.getElementById('set-paper-size').value = state.settings.paperSize;
-            document.getElementById('set-tax-rate').value = state.settings.taxRate;
-            document.getElementById('set-receipt-footer').value = state.settings.receiptFooter;
-            document.getElementById('set-firebase-url').value = state.settings.firebaseUrl || DEFAULT_RTDB_URL;
-
-            document.getElementById('tog-blind-close').checked = state.settings.blindClose;
-            document.getElementById('tog-allow-expense').checked = state.settings.allowCashierExpense;
-            document.getElementById('tog-allow-stock').checked = state.settings.allowCashierStock;
-            document.getElementById('tog-auto-print').checked = state.settings.autoPrint;
-            document.getElementById('set-font-size').value = state.settings.fontSize || 'md';
-            document.getElementById('set-auto-lock').value = String(state.settings.autoLockMinutes ?? 3);
-
-            document.getElementById('set-shift-0').value = state.settings.shiftNames[0] || '';
-            document.getElementById('set-shift-1').value = state.settings.shiftNames[1] || '';
-            document.getElementById('set-shift-2').value = state.settings.shiftNames[2] || '';
-
-            // Categories Pills
-            document.getElementById('settings-categories-pills').innerHTML = state.categories.map(c => `
-                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-xs font-bold">
-                    ${c}
-                    <button onclick="deleteCategory('${c}')" class="text-red-500 hover:text-red-400 text-[10px]"><i class="fa-solid fa-xmark"></i></button>
-                </span>
-            `).join('');
-
-            // Products List (Edit / Delete)
-            document.getElementById('settings-products-list').innerHTML = state.products.map(p => `
-                <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 text-xs">
-                    <div><span class="font-bold">${p.name}</span> <span class="text-slate-500">(${p.category})</span></div>
-                    <div class="flex items-center gap-2">
-                        <span class="font-extrabold text-amber-500">${p.price} ج.م</span>
-                        <button onclick="openProductModal(${p.id})" class="px-2 py-1 rounded-lg bg-blue-500/15 text-blue-500 font-bold"><i class="fa-solid fa-pen"></i></button>
-                        <button onclick="deleteProduct(${p.id})" class="px-2 py-1 rounded-lg bg-red-500/15 text-red-500 font-bold"><i class="fa-solid fa-trash"></i></button>
-                    </div>
-                </div>
-            `).join('');
-
-            // Tables List (Add / Rename / Toggle Status / Delete)
-            document.getElementById('settings-tables-list').innerHTML = state.tables.map(t => `
-                <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 text-xs">
-                    <div class="flex items-center gap-2">
-                        <span class="w-2.5 h-2.5 rounded-full ${t.status === 'مشغولة' ? 'bg-red-500' : 'bg-emerald-500'}"></span>
-                        <span class="font-bold">${t.name}</span>
-                    </div>
-                    <div class="flex items-center gap-1">
-                        <button onclick="toggleTableStatus('${t.id}')" class="px-2 py-1 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 font-bold text-[10px]">${t.status}</button>
-                        <button onclick="openTableModal('${t.id}')" class="px-2 py-1 rounded-lg bg-blue-500/15 text-blue-500 font-bold"><i class="fa-solid fa-pen"></i></button>
-                        <button onclick="deleteTable('${t.id}')" class="px-2 py-1 rounded-lg bg-red-500/15 text-red-500 font-bold"><i class="fa-solid fa-trash"></i></button>
-                    </div>
-                </div>
-            `).join('');
-
-            // Users List (Paskales, Ramez, Kiro + 3 Cashiers)
-            document.getElementById('settings-users-list').innerHTML = state.users.map(u => `
-                <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 text-xs">
-                    <div>
-                        <div class="font-bold flex items-center gap-1.5">
-                            ${u.name}
-                            <span class="text-[10px] px-1.5 py-0.5 rounded ${u.role === 'partner' ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400' : 'bg-slate-200 dark:bg-slate-700'}">${u.role === 'partner' ? 'Partner' : 'كاشير'}</span>
-                        </div>
-                        <div class="text-slate-500 text-[10px]"><i class="fa-solid fa-shield-halved text-emerald-500"></i> SHA-256 Encrypted</div>
-                    </div>
-                    <div class="flex flex-wrap items-center gap-1.5">
-                        <button onclick="openEditUserModal('${u.id}')" class="px-2.5 py-1 rounded-lg bg-blue-500/15 text-blue-500 font-bold">تعديل / PIN</button>
-                        <button onclick="toggleUserBiometric('${u.id}')" class="px-2.5 py-1 rounded-lg font-bold flex items-center gap-1 ${u.biometricEnabled ? 'bg-teal-500/15 text-teal-600 dark:text-teal-400' : 'bg-slate-200 dark:bg-slate-700 text-slate-500'}">
-                            <i class="fa-solid fa-fingerprint"></i> ${u.biometricEnabled ? 'مفعلة' : 'تفعيل'}
-                        </button>
-                        <button onclick="toggleUserActive('${u.id}')" class="px-2.5 py-1 rounded-lg font-bold ${u.active ? 'bg-emerald-500/15 text-emerald-500' : 'bg-red-500/15 text-red-500'}">${u.active ? 'نشط' : 'موقوف'}</button>
-                    </div>
-                </div>
-            `).join('');
-        }
-
-        // Category CRUD
-        function openAddCategoryModal() {
-            openModal(`
-                <h3 class="font-extrabold text-base mb-3">إضافة فئة جديدة للمنيو</h3>
-                <input id="nc-name" placeholder="اسم الفئة (مثال: عصائر فريش)" class="w-full bg-slate-100 dark:bg-slate-800 rounded-xl p-2.5 text-sm border border-slate-300 dark:border-slate-700 outline-none mb-3">
-                <div class="flex gap-2">
-                    <button onclick="confirmAddCategory()" class="flex-1 py-2.5 rounded-xl bg-amber-600 text-white font-bold text-sm">إضافة</button>
-                    <button onclick="closeModal()" class="px-4 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-sm font-bold">إلغاء</button>
-                </div>
-            `);
-        }
-        function confirmAddCategory() {
-            const name = document.getElementById('nc-name').value.trim();
-            if (!name || state.categories.includes(name)) return;
-            state.categories.push(name);
-            addAudit(`إضافة فئة جديدة: ${name}`);
-            saveState(); closeModal(); renderSettings(); renderPOS(); showToast('تمت إضافة الفئة');
-        }
-        function deleteCategory(name) {
-            state.categories = state.categories.filter(c => c !== name);
-            addAudit(`حذف فئة: ${name}`);
-            saveState(); renderSettings(); renderPOS(); showToast('تم حذف الفئة');
-        }
-
-        // Product CRUD
-        function openProductModal(id = null) {
-            const p = id ? state.products.find(x => x.id === id) : null;
-            openModal(`
-                <h3 class="font-extrabold text-base mb-3">${p ? 'تعديل صنف' : 'إضافة صنف جديد'}</h3>
-                <div class="space-y-3">
-                    <input id="np-name" value="${p ? p.name : ''}" placeholder="اسم الصنف" class="w-full bg-slate-100 dark:bg-slate-800 rounded-xl p-2.5 text-sm border border-slate-300 dark:border-slate-700 outline-none">
-                    <select id="np-cat" class="w-full bg-slate-100 dark:bg-slate-800 rounded-xl p-2.5 text-sm border border-slate-300 dark:border-slate-700 outline-none">
-                        ${state.categories.map(c => `<option value="${c}" ${p && p.category === c ? 'selected' : ''}>${c}</option>`).join('')}
-                    </select>
-                    <input id="np-price" type="number" value="${p ? p.price : ''}" placeholder="السعر (ج.م)" class="w-full bg-slate-100 dark:bg-slate-800 rounded-xl p-2.5 text-sm border border-slate-300 dark:border-slate-700 outline-none">
-                    <div class="flex gap-2">
-                        <button onclick="confirmSaveProduct(${p ? p.id : 'null'})" class="flex-1 py-2.5 rounded-xl bg-amber-600 text-white font-bold text-sm">حفظ</button>
-                        <button onclick="closeModal()" class="px-4 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-sm font-bold">إلغاء</button>
-                    </div>
-                </div>
-            `);
-        }
-        function confirmSaveProduct(id) {
-            const name = document.getElementById('np-name').value.trim();
-            const category = document.getElementById('np-cat').value;
-            const price = parseFloat(document.getElementById('np-price').value) || 0;
-            if (!name || price <= 0) { showToast('يرجى إدخال الاسم والسعر', 'warn'); return; }
-            if (id) {
-                const p = state.products.find(x => x.id === id);
-                if (p) { p.name = name; p.category = category; p.price = price; }
-                addAudit(`تعديل صنف: ${name} (${price} ج.م)`);
-            } else {
-                state.products.push({ id: Date.now(), name, category, price });
-                addAudit(`إضافة صنف: ${name} (${price} ج.م)`);
-            }
-            saveState(); closeModal(); renderSettings(); renderPOS(); showToast('تم الحفظ');
-        }
-        function deleteProduct(id) {
-            const p = state.products.find(x => x.id === id);
-            state.products = state.products.filter(x => x.id !== id);
-            addAudit(`حذف صنف: ${p ? p.name : id}`);
-            saveState(); renderSettings(); renderPOS(); showToast('تم الحذف');
-        }
-
-        // Tables CRUD
-        function openTableModal(id = null) {
-            const t = id ? state.tables.find(x => x.id === id) : null;
-            openModal(`
-                <h3 class="font-extrabold text-base mb-3">${t ? 'تعديل اسم الطاولة' : 'إضافة طاولة جديدة'}</h3>
-                <input id="nt-name" value="${t ? t.name : 'طاولة ' + (state.tables.length + 1)}" placeholder="اسم الطاولة" class="w-full bg-slate-100 dark:bg-slate-800 rounded-xl p-2.5 text-sm border border-slate-300 dark:border-slate-700 outline-none mb-3">
-                <div class="flex gap-2">
-                    <button onclick="confirmSaveTable(${t ? `'${t.id}'` : 'null'})" class="flex-1 py-2.5 rounded-xl bg-cyan-600 text-white font-bold text-sm">حفظ</button>
-                    <button onclick="closeModal()" class="px-4 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-sm font-bold">إلغاء</button>
-                </div>
-            `);
-        }
-        function confirmSaveTable(id) {
-            const name = document.getElementById('nt-name').value.trim();
-            if (!name) return;
-            if (id) {
-                const t = state.tables.find(x => x.id === id);
-                if (t) t.name = name;
-                addAudit(`تعديل اسم طاولة إلى: ${name}`);
-            } else {
-                state.tables.push({ id: 't' + Date.now(), name, status: 'متاحة' });
-                addAudit(`إضافة طاولة جديدة: ${name}`);
-            }
-            saveState(); closeModal(); renderSettings(); renderPOS(); showToast('تم حفظ الطاولة');
-        }
-        function toggleTableStatus(id) {
-            const t = state.tables.find(x => x.id === id);
-            if (!t) return;
-            t.status = t.status === 'متاحة' ? 'مشغولة' : 'متاحة';
-            saveState(); renderSettings(); renderPOS();
-        }
-        function deleteTable(id) {
-            state.tables = state.tables.filter(x => x.id !== id);
-            addAudit('حذف طاولة');
-            saveState(); renderSettings(); renderPOS(); showToast('تم حذف الطاولة');
-        }
-
-        // Identity, Shifts, Toggles, Users
-        function saveIdentitySettings() {
-            state.settings.cafeName = document.getElementById('set-cafe-name').value.trim() || 'KANAKA';
-            state.settings.phone = document.getElementById('set-cafe-phone').value.trim();
-            state.settings.address = document.getElementById('set-cafe-address').value.trim();
-            state.settings.paperSize = document.getElementById('set-paper-size').value;
-            state.settings.taxRate = parseFloat(document.getElementById('set-tax-rate').value) || 0;
-            state.settings.receiptFooter = document.getElementById('set-receipt-footer').value.trim();
-            applyTheme(); addAudit('تحديث هوية الكافيه والطباعة'); saveState(); renderPOS(); showToast('تم الحفظ');
-        }
-
-        function saveShiftNames() {
-            state.settings.shiftNames = [
-                document.getElementById('set-shift-0').value.trim() || 'صباحية',
-                document.getElementById('set-shift-1').value.trim() || 'مسائية',
-                document.getElementById('set-shift-2').value.trim() || 'ليلية'
-            ];
-            addAudit('تحديث مواعيد ومسميات الورديات'); saveState(); showToast('تم حفظ مواعيد الورديات');
-        }
-
-        function updateToggle(key, val) {
-            state.settings[key] = val;
-            addAudit(`تغيير إعداد (${key}) إلى ${val ? 'مفعل' : 'موقف'}`);
-            saveState(); showToast('تم التحديث');
-        }
-        function updateAutoLock(val) {
-            state.settings.autoLockMinutes = parseInt(val, 10) || 0;
-            addAudit(`تعديل القفل التلقائي إلى ${state.settings.autoLockMinutes} دقيقة`);
-            saveState(); resetAutoLockTimer(); showToast('تم التحديث');
-        }
-        function toggleUserBiometric(id) {
-            const u = state.users.find(x => x.id === id);
-            if (!u) return;
-            u.biometricEnabled = !u.biometricEnabled;
-            addAudit(`${u.biometricEnabled ? 'تفعيل' : 'إيقاف'} بصمة ${u.name}`);
-            saveState(); renderSettings(); showToast('تم تحديث إعداد البصمة');
-        }
-        function toggleUserActive(id) {
-            const u = state.users.find(x => x.id === id);
-            if (!u) return;
-            u.active = !u.active;
-            addAudit(`${u.active ? 'تفعيل' : 'إيقاف'} حساب ${u.name}`);
-            saveState(); renderSettings(); showToast('تم تحديث حالة الحساب');
-        }
-        function openEditUserModal(id) {
-            const u = state.users.find(x => x.id === id);
-            if (!u) return;
-            openModal(`
-                <h3 class="font-extrabold text-base mb-3">تعديل حساب: ${u.name}</h3>
-                <div class="space-y-3">
-                    <input id="eu-name" value="${u.name}" placeholder="الاسم" class="w-full bg-slate-100 dark:bg-slate-800 rounded-xl p-2.5 text-sm border border-slate-300 dark:border-slate-700 outline-none">
-                    <input id="eu-pin" type="password" maxlength="4" pattern="\\d{4}" placeholder="رمز دخول جديد (4 أرقام - يُشفر بـ SHA-256)" class="w-full bg-slate-100 dark:bg-slate-800 rounded-xl p-2.5 text-sm border border-slate-300 dark:border-slate-700 outline-none">
-                    <div class="flex gap-2">
-                        <button onclick="confirmEditUser('${u.id}')" class="flex-1 py-2.5 rounded-xl bg-amber-600 text-white font-bold text-sm">حفظ</button>
-                        <button onclick="closeModal()" class="px-4 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-sm font-bold">إلغاء</button>
-                    </div>
-                </div>
-            `);
-        }
-        async function confirmEditUser(id) {
-            const u = state.users.find(x => x.id === id);
-            if (!u) return;
-            const newName = document.getElementById('eu-name').value.trim();
-            const newPin = document.getElementById('eu-pin').value.trim();
-            if (newName) u.name = newName;
-            if (newPin) {
-                if (!/^\d{4}$/.test(newPin)) { showToast('رمز الدخول يجب أن يكون 4 أرقام', 'warn'); return; }
-                u.pinHash = await hashPinSHA256(newPin);
-            }
-            addAudit(`تعديل بيانات/رمز حساب ${u.name}`);
-            saveState(); closeModal(); renderSettings(); showToast('تم تحديث الحساب وتشفير الرمز');
-        }
-
-        function exportBackup() {
-            const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-            const a = document.createElement('a');
-            a.href = URL.createObjectURL(blob);
-            a.download = `kanaka_cafe_backup_${Date.now()}.json`;
-            a.click();
-            showToast('تم تحميل النسخة الاحتياطية');
-        }
-        function restoreBackup(e) {
-            const file = e.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = (ev) => {
-                try {
-                    const data = JSON.parse(ev.target.result);
-                    if (data && data.settings && data.users) {
-                        state = data;
-                        addAudit('استعادة نسخة احتياطية');
-                        saveState(); applyTheme(); renderSettings(); renderPOS(); renderInventory(); renderExpenses(); renderReports();
-                        showToast('تمت استعادة البيانات بنجاح');
-                    } else showToast('ملف غير صالح', 'error');
-                } catch { showToast('تعذر قراءة الملف', 'error'); }
-            };
-            reader.readAsText(file);
-        }
-        function exportOrdersCSV() {
-            const rows = [['رقم الفاتورة', 'الوقت', 'الطلب', 'الدفع', 'الكاشير', 'الإجمالي']];
-            state.orders.forEach(o => rows.push([o.id, o.time, o.table, o.payment, o.cashier, o.total]));
-            const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
-            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-            const a = document.createElement('a');
-            a.href = URL.createObjectURL(blob);
-            a.download = `orders_${Date.now()}.csv`;
-            a.click();
-            showToast('تم تصدير ملف CSV');
-        }
-
-        /* ==================== INIT ==================== */
-        window.onload = () => {
-            if (!state.settings.firebaseUrl) state.settings.firebaseUrl = DEFAULT_RTDB_URL;
-            if (sanitizeBrandIdentity()) saveState();
-            applyTheme();
-            updateDeviceBiometricUI();
-            startCloudSyncPolling();
-        };
-        window.addEventListener('resize', updateDeviceBiometricUI);
-    </script>
+    pullCloud();
+  </script>
 </body>
 </html>
