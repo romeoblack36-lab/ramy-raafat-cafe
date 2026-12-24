@@ -11,11 +11,11 @@
       --card: #1b1b1f;
       --surface: #25252b;
       --accent: #f59e0b;
-      --accent-2: #ef4444;
       --text: #f9fafb;
       --muted: #9ca3af;
       --ok: #10b981;
       --danger: #ef4444;
+      --paper-width: 80mm;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); min-height: 100vh; }
@@ -28,7 +28,7 @@
       border-radius: 22px; padding: 28px 22px; text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,.55);
     }
     .logo-svg { width: 68px; height: 68px; margin: 0 auto 10px; display: block; }
-    .brand-title { font-size: 28px; font-weight: 800; color: var(--accent); letter-spacing: 1px; margin: 0; }
+    .brand-title { font-size: 28px; font-weight: 800; color: var(--accent); margin: 0; }
     .brand-sub { color: var(--muted); margin: 4px 0 12px; font-size: 14px; }
     .dots { display: flex; justify-content: center; gap: 12px; margin: 18px 0; }
     .dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--accent); transition: .15s; }
@@ -36,13 +36,11 @@
     .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; direction: ltr; }
     .key {
       height: 54px; border: 0; border-radius: 14px; background: var(--surface); color: var(--text);
-      font-size: 20px; font-weight: 700; cursor: pointer; transition: .12s;
+      font-size: 20px; font-weight: 700; cursor: pointer;
     }
-    .key:active { transform: scale(.96); }
     .key.clear { background: #3b1d22; color: #fca5a5; font-size: 15px; }
     .key.enter { background: var(--accent); color: #111; font-size: 15px; }
     .msg { min-height: 22px; margin-top: 12px; font-size: 13px; color: #fca5a5; }
-    .msg.ok { color: var(--ok); }
 
     .app { display: none; min-height: 100vh; }
     header {
@@ -55,10 +53,19 @@
       background: var(--surface); color: var(--text); font-size: 13px;
     }
     button.btn.primary { background: var(--accent); color: #111; }
+    button.btn.ok { background: var(--ok); color: #062117; }
     button.btn.danger { background: var(--danger); color: #fff; }
-    .container { max-width: 1180px; margin: 0 auto; padding: 18px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
-    .card { background: var(--card); border: 1px solid #2c2c34; border-radius: 16px; padding: 16px; }
+    .container { max-width: 1220px; margin: 0 auto; padding: 18px; }
+    .grid { display: grid; grid-template-columns: 2fr 1fr; gap: 14px; }
+    @media (max-width: 920px) { .grid { grid-template-columns: 1fr; } }
+    .card { background: var(--card); border: 1px solid #2c2c34; border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+    .tables-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .table-chip {
+      padding: 8px 12px; border-radius: 10px; border: 1px solid #3a3a46; background: var(--surface);
+      color: var(--text); cursor: pointer; font-weight: 700; font-size: 13px;
+    }
+    .table-chip.active { background: var(--accent); color: #111; border-color: var(--accent); }
+    .table-chip.busy { border-color: var(--ok); box-shadow: inset 0 0 0 1px var(--ok); }
     .menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 10px; }
     .item-btn {
       background: var(--surface); border: 1px solid #353540; border-radius: 12px; padding: 12px;
@@ -74,6 +81,30 @@
     }
     .badge { padding: 4px 9px; border-radius: 999px; font-size: 12px; background: #26332c; color: #6ee7b7; }
     .hidden { display: none !important; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    #receiptPrint { display: none; }
+    @media print {
+      body * { visibility: hidden !important; }
+      #receiptPrint, #receiptPrint * { visibility: visible !important; }
+      #receiptPrint {
+        display: block !important;
+        position: fixed;
+        inset: 0 auto auto 0;
+        width: var(--paper-width, 80mm);
+        padding: 6px;
+        background: #fff !important;
+        color: #000 !important;
+        font-size: 12px;
+        line-height: 1.45;
+      }
+      .r-center { text-align: center; }
+      .r-title { font-size: 17px; font-weight: 900; margin: 0; }
+      .r-sub { font-size: 11px; margin: 2px 0; }
+      .r-line { border-top: 1px dashed #000; margin: 6px 0; }
+      .r-row { display: flex; justify-content: space-between; gap: 6px; margin: 3px 0; }
+      .r-total { font-size: 14px; font-weight: 900; }
+    }
   </style>
 </head>
 <body>
@@ -90,24 +121,14 @@
       <h1 class="brand-title">KANAKA</h1>
       <div class="brand-sub">- قعدة بـ وش -</div>
       <div style="font-size:12px;color:var(--muted)">نظام دخول مشفّر — أدخل رمز الدخول</div>
-
       <div class="dots" id="pinDots">
         <span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span>
       </div>
-
       <div class="keypad">
-        <button class="key" data-k="1">1</button>
-        <button class="key" data-k="2">2</button>
-        <button class="key" data-k="3">3</button>
-        <button class="key" data-k="4">4</button>
-        <button class="key" data-k="5">5</button>
-        <button class="key" data-k="6">6</button>
-        <button class="key" data-k="7">7</button>
-        <button class="key" data-k="8">8</button>
-        <button class="key" data-k="9">9</button>
-        <button class="key clear" id="btnClear">مسح</button>
-        <button class="key" data-k="0">0</button>
-        <button class="key enter" id="btnEnter">دخول</button>
+        <button class="key" data-k="1">1</button><button class="key" data-k="2">2</button><button class="key" data-k="3">3</button>
+        <button class="key" data-k="4">4</button><button class="key" data-k="5">5</button><button class="key" data-k="6">6</button>
+        <button class="key" data-k="7">7</button><button class="key" data-k="8">8</button><button class="key" data-k="9">9</button>
+        <button class="key clear" id="btnClear">مسح</button><button class="key" data-k="0">0</button><button class="key enter" id="btnEnter">دخول</button>
       </div>
       <div id="lockMsg" class="msg"></div>
     </div>
@@ -116,43 +137,110 @@
   <div id="app" class="app">
     <header>
       <div>
-        <strong style="color:var(--accent);font-size:18px">KANAKA</strong>
-        <span style="color:var(--muted);font-size:12px"> - قعدة بـ وش - </span>
+        <strong style="color:var(--accent);font-size:18px" id="hdrBrand">KANAKA</strong>
+        <span style="color:var(--muted);font-size:12px" id="hdrSlogan"> - قعدة بـ وش - </span>
         <span id="userBadge" class="badge"></span>
       </div>
       <div class="nav">
         <button class="btn primary" data-tab="pos">الكاشير</button>
+        <button class="btn" data-tab="tables">الطرابيزات</button>
+        <button class="btn" data-tab="stock">المصروفات والمؤن</button>
         <button class="btn rbac-partner" data-tab="menu">المنيو</button>
         <button class="btn rbac-partner" data-tab="reports">التقارير</button>
         <button class="btn rbac-partner" data-tab="audit">سجل الرقابة</button>
-        <button class="btn" id="btnSync">مزامنة الآن</button>
+        <button class="btn rbac-partner" data-tab="settings">الإعدادات</button>
+        <button class="btn" id="btnSync">مزامنة</button>
         <button class="btn danger" id="btnLogout">خروج</button>
       </div>
     </header>
 
     <main class="container">
+      <!-- الكاشير -->
       <section id="tab-pos" class="grid">
-        <div class="card" style="grid-column: span 2;">
-          <h3>الأصناف</h3>
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;flex-wrap:wrap">
+            <h3 style="margin:0">اختيار الطاولة والأصناف</h3>
+            <span class="badge" id="activeTableBadge">طاولة 1</span>
+          </div>
+          <div id="tablesBar" class="tables-bar"></div>
           <div id="menuGrid" class="menu-grid"></div>
         </div>
+
         <div class="card">
-          <h3>الفاتورة الحالية</h3>
-          <input id="tableNo" placeholder="رقم الطاولة (مثال: 1 أو تيك أواي)" />
+          <h3>فاتورة: <span id="invoiceTableLabel" style="color:var(--accent)">طاولة 1</span></h3>
           <table>
             <thead><tr><th>الصنف</th><th>الكمية</th><th>السعر</th><th></th></tr></thead>
             <tbody id="cartBody"></tbody>
           </table>
           <p style="font-size:18px;font-weight:800">الإجمالي: <span id="cartTotal">0</span> ج.م</p>
-          <button class="btn primary" style="width:100%" id="btnCheckout">تأكيد وطباعة الفاتورة</button>
+          <div style="display:grid;gap:8px">
+            <button class="btn primary" id="btnCheckout">تأكيد وطباعة الريسيبت</button>
+            <button class="btn ok" id="btnPrintLast">إعادة طباعة آخر ريسيبت</button>
+          </div>
+
           <hr style="border-color:#2d2d35;margin:16px 0" />
-          <h4>مصروف درج / سحب مونة</h4>
+          <h4>مصروف درج / سحب مونة سريع</h4>
+          <select id="quickExpType">
+            <option value="مصروف درج">مصروف درج (نقدي)</option>
+            <option value="سحب مونة">سحب مونة من المخزن</option>
+          </select>
           <input id="expNote" placeholder="البيان (مثال: سكر، بن، كهرباء)" />
           <input id="expAmount" type="number" placeholder="المبلغ" />
-          <button class="btn" style="width:100%" id="btnAddExpense">تسجيل مصروف</button>
+          <button class="btn" style="width:100%" id="btnAddExpense">تسجيل الحركة</button>
         </div>
       </section>
 
+      <!-- الطرابيزات -->
+      <section id="tab-tables" class="card hidden">
+        <h3>إدارة الطرابيزات</h3>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+          <input id="newTableName" placeholder="اسم/رقم الطاولة (مثال: VIP 1 أو ترابيزة 13)" style="max-width:300px;margin:0" />
+          <button class="btn primary" id="btnAddTable">إضافة طاولة</button>
+        </div>
+        <div id="tablesManageList" class="tables-bar"></div>
+      </section>
+
+      <!-- المصروفات والمؤن (المخزن) -->
+      <section id="tab-stock" class="hidden">
+        <div class="grid">
+          <div class="card">
+            <h3>المخزن / المؤن</h3>
+            <div class="row-2">
+              <input id="invName" placeholder="اسم الخامة (مثال: بن، سكر، شاي)" />
+              <input id="invUnit" placeholder="الوحدة (كيلو، كرتونة، علبة)" />
+            </div>
+            <div class="row-2">
+              <input id="invQty" type="number" step="0.1" placeholder="الرصيد الحالي" />
+              <input id="invCost" type="number" placeholder="سعر الوحدة (ج.م)" />
+            </div>
+            <button class="btn primary" id="btnAddInvItem">إضافة / توريد للمخزن</button>
+
+            <hr style="border-color:#2d2d35;margin:14px 0" />
+            <h4>صرف / سحب مونة للوردية</h4>
+            <select id="issueInvSelect"></select>
+            <div class="row-2">
+              <input id="issueInvQty" type="number" step="0.1" placeholder="الكمية المسحوبة" />
+              <input id="issueInvReason" placeholder="ملاحظة (اختياري)" />
+            </div>
+            <button class="btn ok" id="btnIssueInv">تسجيل سحب مونة</button>
+
+            <table style="margin-top:14px">
+              <thead><tr><th>الصنف</th><th>الرصيد</th><th>التكلفة</th><th></th></tr></thead>
+              <tbody id="invBody"></tbody>
+            </table>
+          </div>
+
+          <div class="card">
+            <h3>سجل المصروفات وسحب المؤن</h3>
+            <table>
+              <thead><tr><th>النوع</th><th>البيان</th><th>المبلغ</th><th>الوقت</th></tr></thead>
+              <tbody id="expBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- المنيو -->
       <section id="tab-menu" class="card hidden rbac-partner">
         <h3>إدارة المنيو</h3>
         <input id="newItemName" placeholder="اسم الصنف" />
@@ -160,13 +248,15 @@
         <button class="btn primary" id="btnAddItem">إضافة صنف</button>
       </section>
 
+      <!-- التقارير -->
       <section id="tab-reports" class="card hidden rbac-partner">
         <h3>ملخص المبيعات والمصروفات</h3>
         <p>إجمالي المبيعات: <strong id="repSales">0</strong> ج.م</p>
-        <p>إجمالي المصروفات: <strong id="repExpenses">0</strong> ج.م</p>
+        <p>إجمالي المصروفات والمؤن: <strong id="repExpenses">0</strong> ج.م</p>
         <p>الصافي: <strong id="repNet">0</strong> ج.م</p>
       </section>
 
+      <!-- سجل الرقابة -->
       <section id="tab-audit" class="card hidden rbac-partner">
         <h3>سجل الرقابة</h3>
         <table>
@@ -174,14 +264,37 @@
           <tbody id="auditBody"></tbody>
         </table>
       </section>
+
+      <!-- الإعدادات -->
+      <section id="tab-settings" class="card hidden rbac-partner">
+        <h3>إعدادات الكافيه والطباعة والربط</h3>
+        <label>اسم الكافيه</label>
+        <input id="setBrand" />
+        <label>العبارة الفرعية</label>
+        <input id="setSlogan" />
+        <label>العنوان / الهاتف (يظهر في الريسيبت)</label>
+        <input id="setAddress" placeholder="نجع حمادي - الساحل" />
+        <label>رسالة نهاية الريسيبت</label>
+        <input id="setFooter" placeholder="نورتوا KANAKA — بالهنا والشفا" />
+        <label>مقاس ورق الطابعة الحرارية</label>
+        <select id="setPaper">
+          <option value="80mm">80mm (افتراضي)</option>
+          <option value="58mm">58mm</option>
+        </select>
+        <label>رابط Firebase Realtime Database (JSON)</label>
+        <input id="setDbUrl" />
+        <button class="btn primary" id="btnSaveSettings">حفظ الإعدادات</button>
+      </section>
     </main>
   </div>
 
-  <script>
-    const DB_URL = "https://ramy-raafat-cafe-default-rtdb.firebaseio.com/cafe_pos_state.json";
-    const STORAGE_KEY = "kanaka_pos_state_v1";
+  <div id="receiptPrint"></div>
 
-    const DEFAULT_ACCOUNTS = [
+  <script>
+    const DEFAULT_DB_URL = "https://ramy-raafat-cafe-default-rtdb.firebaseio.com/cafe_pos_state.json";
+    const STORAGE_KEY = "kanaka_pos_state_v3";
+
+    const ACCOUNTS = [
       { id: "p1", name: "Baskales", role: "partner", pin: "1111" },
       { id: "p2", name: "Ramez", role: "partner", pin: "5555" },
       { id: "p3", name: "Kiro", role: "partner", pin: "9999" },
@@ -191,7 +304,21 @@
     ];
 
     const DEFAULT_STATE = {
-      brand: "KANAKA - قعدة بـ وش -",
+      settings: {
+        brand: "KANAKA",
+        slogan: "- قعدة بـ وش -",
+        address: "نجع حمادي",
+        footer: "نورتوا KANAKA — بالهنا والشفا",
+        paper: "80mm",
+        dbUrl: DEFAULT_DB_URL
+      },
+      tables: ["طاولة 1", "طاولة 2", "طاولة 3", "طاولة 4", "طاولة 5", "طاولة 6", "تيك أواي"],
+      tableCarts: {},
+      inventory: [
+        { id: 101, name: "بن", unit: "كيلو", qty: 5, cost: 350 },
+        { id: 102, name: "سكر", unit: "كيلو", qty: 20, cost: 35 },
+        { id: 103, name: "شاي", unit: "كيلو", qty: 4, cost: 240 }
+      ],
       menu: [
         { id: 1, name: "قهوة تركي", price: 35 },
         { id: 2, name: "شاي بالنعناع", price: 20 },
@@ -203,17 +330,30 @@
       audit: []
     };
 
+    function cloneDefault() {
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
     let state = loadState();
+    let activeTable = state.tables[0] || "طاولة 1";
     let currentUser = null;
-    let cart = [];
     let pinBuffer = "";
 
     function loadState() {
       try {
         const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
-        return raw ? { ...DEFAULT_STATE, ...raw } : { ...DEFAULT_STATE };
+        const base = cloneDefault();
+        if (!raw) return base;
+        return {
+          ...base,
+          ...raw,
+          settings: { ...base.settings, ...(raw.settings || {}), brand: "KANAKA", slogan: "- قعدة بـ وش -" },
+          tables: Array.isArray(raw.tables) && raw.tables.length ? raw.tables : base.tables,
+          tableCarts: raw.tableCarts && typeof raw.tableCarts === "object" ? raw.tableCarts : {},
+          inventory: Array.isArray(raw.inventory) ? raw.inventory : base.inventory
+        };
       } catch {
-        return { ...DEFAULT_STATE };
+        return cloneDefault();
       }
     }
 
@@ -223,64 +363,63 @@
 
     async function pushCloud() {
       saveLocal();
+      const url = state.settings.dbUrl || DEFAULT_DB_URL;
       try {
-        await fetch(DB_URL, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(state)
-        });
+        await fetch(url, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(state) });
       } catch {}
     }
 
     async function pullCloud() {
+      const url = state.settings.dbUrl || DEFAULT_DB_URL;
       try {
-        const res = await fetch(DB_URL);
+        const res = await fetch(url);
         if (!res.ok) return;
         const data = await res.json();
         if (data && typeof data === "object") {
-          state = { ...DEFAULT_STATE, ...data, brand: "KANAKA - قعدة بـ وش -" };
+          const base = cloneDefault();
+          state = {
+            ...base,
+            ...data,
+            settings: { ...base.settings, ...(data.settings || {}), brand: "KANAKA", slogan: "- قعدة بـ وش -" },
+            tables: Array.isArray(data.tables) && data.tables.length ? data.tables : base.tables,
+            tableCarts: data.tableCarts && typeof data.tableCarts === "object" ? data.tableCarts : {},
+            inventory: Array.isArray(data.inventory) ? data.inventory : base.inventory
+          };
+          if (!state.tables.includes(activeTable)) activeTable = state.tables[0];
           saveLocal();
           renderAll();
         }
       } catch {}
     }
 
+    function getCart() {
+      if (!state.tableCarts[activeTable]) state.tableCarts[activeTable] = [];
+      return state.tableCarts[activeTable];
+    }
+
     function logAudit(action) {
-      state.audit.unshift({
-        time: new Date().toLocaleString("ar-EG"),
-        user: currentUser ? currentUser.name : "نظام",
-        action
-      });
+      state.audit.unshift({ time: new Date().toLocaleString("ar-EG"), user: currentUser?.name || "نظام", action });
       state.audit = state.audit.slice(0, 200);
     }
 
     function updateDots() {
-      const dots = document.querySelectorAll("#pinDots .dot");
-      dots.forEach((d, i) => d.classList.toggle("filled", i < pinBuffer.length));
-    }
-
-    function setMsg(text, ok = false) {
-      const el = document.getElementById("lockMsg");
-      el.textContent = text;
-      el.className = ok ? "msg ok" : "msg";
+      document.querySelectorAll("#pinDots .dot").forEach((d, i) => d.classList.toggle("filled", i < pinBuffer.length));
     }
 
     function tryLogin() {
-      const acc = DEFAULT_ACCOUNTS.find(a => a.pin === pinBuffer);
+      const acc = ACCOUNTS.find(a => a.pin === pinBuffer);
       pinBuffer = "";
       updateDots();
       if (!acc) {
-        setMsg("رمز الدخول غير صحيح");
+        document.getElementById("lockMsg").textContent = "رمز الدخول غير صحيح";
         return;
       }
       currentUser = acc;
-      setMsg("");
+      document.getElementById("lockMsg").textContent = "";
       document.getElementById("lockScreen").style.display = "none";
       document.getElementById("app").style.display = "block";
       document.getElementById("userBadge").textContent = `${acc.name} (${acc.role === "partner" ? "شريك" : "وردية"})`;
-      document.querySelectorAll(".rbac-partner").forEach(el => {
-        el.classList.toggle("hidden", acc.role !== "partner");
-      });
+      document.querySelectorAll(".rbac-partner").forEach(el => el.classList.toggle("hidden", acc.role !== "partner"));
       logAudit("تسجيل دخول");
       pushCloud();
       renderAll();
@@ -294,18 +433,15 @@
         if (pinBuffer.length === 4) tryLogin();
       });
     });
-    document.getElementById("btnClear").addEventListener("click", () => { pinBuffer = ""; updateDots(); setMsg(""); });
+    document.getElementById("btnClear").addEventListener("click", () => { pinBuffer = ""; updateDots(); document.getElementById("lockMsg").textContent = ""; });
     document.getElementById("btnEnter").addEventListener("click", tryLogin);
 
     window.addEventListener("keydown", (e) => {
       if (document.getElementById("lockScreen").style.display === "none") return;
       if (/^[0-9]$/.test(e.key) && pinBuffer.length < 4) {
-        pinBuffer += e.key;
-        updateDots();
-        if (pinBuffer.length === 4) tryLogin();
+        pinBuffer += e.key; updateDots(); if (pinBuffer.length === 4) tryLogin();
       } else if (e.key === "Backspace") {
-        pinBuffer = pinBuffer.slice(0, -1);
-        updateDots();
+        pinBuffer = pinBuffer.slice(0, -1); updateDots();
       } else if (e.key === "Enter") {
         tryLogin();
       }
@@ -314,16 +450,60 @@
     document.querySelectorAll("header .nav button[data-tab]").forEach(btn => {
       btn.addEventListener("click", () => {
         const tab = btn.dataset.tab;
-        if (tab !== "pos" && currentUser?.role !== "partner") return;
-        ["pos", "menu", "reports", "audit"].forEach(t => {
+        if (btn.classList.contains("rbac-partner") && currentUser?.role !== "partner") return;
+        ["pos", "tables", "stock", "menu", "reports", "audit", "settings"].forEach(t => {
           document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
         });
       });
     });
 
+    window.selectTable = function(name) {
+      activeTable = name;
+      renderTables();
+      renderCart();
+    };
+
+    function renderTables() {
+      const bar = document.getElementById("tablesBar");
+      bar.innerHTML = state.tables.map(t => {
+        const busy = (state.tableCarts[t] || []).length > 0;
+        const safe = t.replace(/'/g, "\\'");
+        return `<button class="table-chip ${t === activeTable ? "active" : ""} ${busy ? "busy" : ""}" onclick="selectTable('${safe}')">${t}${busy ? " •" : ""}</button>`;
+      }).join("");
+
+      const mgr = document.getElementById("tablesManageList");
+      mgr.innerHTML = state.tables.map(t => {
+        const safe = t.replace(/'/g, "\\'");
+        return `<span class="table-chip">${t} <button class="btn danger" style="padding:2px 7px;margin-right:6px" onclick="removeTable('${safe}')">×</button></span>`;
+      }).join("");
+
+      document.getElementById("activeTableBadge").textContent = activeTable;
+      document.getElementById("invoiceTableLabel").textContent = activeTable;
+    }
+
+    window.removeTable = function(name) {
+      if (state.tables.length <= 1) return;
+      state.tables = state.tables.filter(t => t !== name);
+      delete state.tableCarts[name];
+      if (activeTable === name) activeTable = state.tables[0];
+      logAudit(`حذف طاولة: ${name}`);
+      pushCloud();
+      renderTables();
+      renderCart();
+    };
+
+    document.getElementById("btnAddTable").addEventListener("click", () => {
+      const name = document.getElementById("newTableName").value.trim();
+      if (!name || state.tables.includes(name)) return;
+      state.tables.push(name);
+      document.getElementById("newTableName").value = "";
+      logAudit(`إضافة طاولة: ${name}`);
+      pushCloud();
+      renderTables();
+    });
+
     function renderMenu() {
-      const grid = document.getElementById("menuGrid");
-      grid.innerHTML = state.menu.map(item => `
+      document.getElementById("menuGrid").innerHTML = state.menu.map(item => `
         <button class="item-btn" onclick="addToCart(${item.id})">
           <strong>${item.name}</strong>
           <span>${item.price} ج.م</span>
@@ -334,21 +514,26 @@
     window.addToCart = function(id) {
       const item = state.menu.find(m => m.id === id);
       if (!item) return;
+      const cart = getCart();
       const found = cart.find(c => c.id === id);
       if (found) found.qty += 1;
       else cart.push({ id: item.id, name: item.name, price: item.price, qty: 1 });
+      saveLocal();
+      renderTables();
       renderCart();
     };
 
     window.removeCart = function(id) {
-      cart = cart.filter(c => c.id !== id);
+      state.tableCarts[activeTable] = getCart().filter(c => c.id !== id);
+      saveLocal();
+      renderTables();
       renderCart();
     };
 
     function renderCart() {
-      const body = document.getElementById("cartBody");
+      const cart = getCart();
       let total = 0;
-      body.innerHTML = cart.map(c => {
+      document.getElementById("cartBody").innerHTML = cart.map(c => {
         const line = c.qty * c.price;
         total += line;
         return `<tr><td>${c.name}</td><td>${c.qty}</td><td>${line}</td><td><button class="btn danger" onclick="removeCart(${c.id})">×</button></td></tr>`;
@@ -356,33 +541,146 @@
       document.getElementById("cartTotal").textContent = total;
     }
 
+    function buildReceiptHtml(order) {
+      const rows = (order.items || []).map(i =>
+        `<div class="r-row"><span>${i.name} × ${i.qty}</span><span>${i.qty * i.price} ج.م</span></div>`
+      ).join("");
+      return `
+        <div class="r-center">
+          <p class="r-title">${state.settings.brand}</p>
+          <div class="r-sub">${state.settings.slogan}</div>
+          <div class="r-sub">${state.settings.address || ""}</div>
+        </div>
+        <div class="r-line"></div>
+        <div class="r-row"><span>الطاولة:</span><strong>${order.table}</strong></div>
+        <div class="r-row"><span>الكاشير:</span><span>${order.cashier}</span></div>
+        <div class="r-row"><span>التاريخ:</span><span>${order.time}</span></div>
+        <div class="r-line"></div>
+        ${rows}
+        <div class="r-line"></div>
+        <div class="r-row r-total"><span>الإجمالي:</span><span>${order.total} ج.م</span></div>
+        <div class="r-line"></div>
+        <div class="r-center r-sub">${state.settings.footer || ""}</div>
+      `;
+    }
+
+    function printOrder(order) {
+      if (!order) return;
+      document.documentElement.style.setProperty("--paper-width", state.settings.paper === "58mm" ? "58mm" : "80mm");
+      document.getElementById("receiptPrint").innerHTML = buildReceiptHtml(order);
+      window.print();
+    }
+
     document.getElementById("btnCheckout").addEventListener("click", () => {
+      const cart = getCart();
       if (!cart.length) return;
       const total = cart.reduce((s, c) => s + c.qty * c.price, 0);
-      const table = document.getElementById("tableNo").value.trim() || "عام";
-      state.orders.unshift({ time: new Date().toLocaleString("ar-EG"), table, total, cashier: currentUser.name, items: cart });
-      logAudit(`فاتورة طاولة ${table} بقيمة ${total} ج.م`);
-      cart = [];
-      document.getElementById("tableNo").value = "";
-      renderCart();
-      renderReports();
-      renderAudit();
+      const order = {
+        id: Date.now(),
+        time: new Date().toLocaleString("ar-EG"),
+        table: activeTable,
+        total,
+        cashier: currentUser.name,
+        items: JSON.parse(JSON.stringify(cart))
+      };
+      state.orders.unshift(order);
+      state.tableCarts[activeTable] = [];
+      logAudit(`فاتورة ${activeTable} بقيمة ${total} ج.م`);
       pushCloud();
-      window.print();
+      renderAll();
+      printOrder(order);
+    });
+
+    document.getElementById("btnPrintLast").addEventListener("click", () => {
+      if (!state.orders.length) return;
+      printOrder(state.orders[0]);
     });
 
     document.getElementById("btnAddExpense").addEventListener("click", () => {
+      const type = document.getElementById("quickExpType").value;
       const note = document.getElementById("expNote").value.trim();
       const amount = Number(document.getElementById("expAmount").value);
       if (!note || !amount) return;
-      state.expenses.unshift({ time: new Date().toLocaleString("ar-EG"), note, amount, by: currentUser.name });
-      logAudit(`مصروف: ${note} (${amount} ج.م)`);
+      state.expenses.unshift({ time: new Date().toLocaleString("ar-EG"), type, note, amount, by: currentUser.name });
+      logAudit(`${type}: ${note} (${amount} ج.م)`);
       document.getElementById("expNote").value = "";
       document.getElementById("expAmount").value = "";
+      pushCloud();
+      renderExpenses();
       renderReports();
       renderAudit();
-      pushCloud();
     });
+
+    document.getElementById("btnAddInvItem").addEventListener("click", () => {
+      const name = document.getElementById("invName").value.trim();
+      const unit = document.getElementById("invUnit").value.trim() || "وحدة";
+      const qty = Number(document.getElementById("invQty").value);
+      const cost = Number(document.getElementById("invCost").value) || 0;
+      if (!name || !qty) return;
+      const existing = state.inventory.find(i => i.name === name);
+      if (existing) {
+        existing.qty = Number(existing.qty) + qty;
+        if (cost) existing.cost = cost;
+      } else {
+        state.inventory.push({ id: Date.now(), name, unit, qty, cost });
+      }
+      logAudit(`توريد مخزن: ${name} (+${qty} ${unit})`);
+      document.getElementById("invName").value = "";
+      document.getElementById("invQty").value = "";
+      document.getElementById("invCost").value = "";
+      pushCloud();
+      renderInventory();
+      renderAudit();
+    });
+
+    document.getElementById("btnIssueInv").addEventListener("click", () => {
+      const id = Number(document.getElementById("issueInvSelect").value);
+      const qty = Number(document.getElementById("issueInvQty").value);
+      const reason = document.getElementById("issueInvReason").value.trim();
+      const item = state.inventory.find(i => i.id === id);
+      if (!item || !qty || qty <= 0) return;
+      item.qty = Math.max(0, Number(item.qty) - qty);
+      const totalCost = qty * (item.cost || 0);
+      state.expenses.unshift({
+        time: new Date().toLocaleString("ar-EG"),
+        type: "سحب مونة",
+        note: `${item.name} (${qty} ${item.unit})${reason ? " - " + reason : ""}`,
+        amount: totalCost,
+        by: currentUser.name
+      });
+      logAudit(`سحب مونة: ${item.name} (${qty} ${item.unit})`);
+      document.getElementById("issueInvQty").value = "";
+      document.getElementById("issueInvReason").value = "";
+      pushCloud();
+      renderInventory();
+      renderExpenses();
+      renderReports();
+      renderAudit();
+    });
+
+    window.removeInvItem = function(id) {
+      if (currentUser?.role !== "partner") return;
+      state.inventory = state.inventory.filter(i => i.id !== id);
+      pushCloud();
+      renderInventory();
+    };
+
+    function renderInventory() {
+      const sel = document.getElementById("issueInvSelect");
+      sel.innerHTML = state.inventory.map(i =>
+        `<option value="${i.id}">${i.name} (المتاح: ${i.qty} ${i.unit})</option>`
+      ).join("");
+
+      document.getElementById("invBody").innerHTML = state.inventory.map(i =>
+        `<tr><td>${i.name}</td><td>${i.qty} ${i.unit}</td><td>${i.cost} ج.م</td><td><button class="btn danger" onclick="removeInvItem(${i.id})">×</button></td></tr>`
+      ).join("");
+    }
+
+    function renderExpenses() {
+      document.getElementById("expBody").innerHTML = state.expenses.slice(0, 40).map(e =>
+        `<tr><td>${e.type || "مصروف"}</td><td>${e.note}</td><td>${e.amount} ج.م</td><td>${e.time}</td></tr>`
+      ).join("");
+    }
 
     document.getElementById("btnAddItem").addEventListener("click", () => {
       if (currentUser?.role !== "partner") return;
@@ -393,10 +691,35 @@
       logAudit(`إضافة صنف: ${name} (${price} ج.م)`);
       document.getElementById("newItemName").value = "";
       document.getElementById("newItemPrice").value = "";
+      pushCloud();
       renderMenu();
       renderAudit();
-      pushCloud();
     });
+
+    document.getElementById("btnSaveSettings").addEventListener("click", () => {
+      if (currentUser?.role !== "partner") return;
+      state.settings.brand = document.getElementById("setBrand").value.trim() || "KANAKA";
+      state.settings.slogan = document.getElementById("setSlogan").value.trim() || "- قعدة بـ وش -";
+      state.settings.address = document.getElementById("setAddress").value.trim();
+      state.settings.footer = document.getElementById("setFooter").value.trim();
+      state.settings.paper = document.getElementById("setPaper").value;
+      state.settings.dbUrl = document.getElementById("setDbUrl").value.trim() || DEFAULT_DB_URL;
+      logAudit("تحديث الإعدادات");
+      pushCloud();
+      renderSettingsInputs();
+      alert("تم حفظ الإعدادات");
+    });
+
+    function renderSettingsInputs() {
+      document.getElementById("hdrBrand").textContent = state.settings.brand;
+      document.getElementById("hdrSlogan").textContent = " " + state.settings.slogan + " ";
+      document.getElementById("setBrand").value = state.settings.brand;
+      document.getElementById("setSlogan").value = state.settings.slogan;
+      document.getElementById("setAddress").value = state.settings.address || "";
+      document.getElementById("setFooter").value = state.settings.footer || "";
+      document.getElementById("setPaper").value = state.settings.paper || "80mm";
+      document.getElementById("setDbUrl").value = state.settings.dbUrl || DEFAULT_DB_URL;
+    }
 
     function renderReports() {
       const sales = state.orders.reduce((s, o) => s + (o.total || 0), 0);
@@ -413,8 +736,12 @@
     }
 
     function renderAll() {
+      renderSettingsInputs();
+      renderTables();
       renderMenu();
       renderCart();
+      renderInventory();
+      renderExpenses();
       renderReports();
       renderAudit();
     }
@@ -422,7 +749,7 @@
     document.getElementById("btnSync").addEventListener("click", async () => {
       await pushCloud();
       await pullCloud();
-      alert("تمت المزامنة مع Firebase");
+      alert("تمت المزامنة");
     });
 
     document.getElementById("btnLogout").addEventListener("click", () => {
